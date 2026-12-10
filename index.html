@@ -1,0 +1,1684 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+  @keyframes boot-reveal { to { visibility: visible; } }
+  html:not(.app-ready) body { visibility: hidden; animation: boot-reveal 0s 4s forwards; }
+  @media print { html:not(.app-ready) body { visibility: visible; animation: none; } }
+</style>
+<noscript><style>html:not(.app-ready) body { visibility: visible; animation: none; }</style></noscript>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=202612101244">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=202612101244">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=202612101244">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=202612101244">
+<meta name="theme-color" content="#FFD500">
+<title>Publiczny czat od środka</title>
+<style>
+/* ============================================================
+   edulab - Colors & Type foundation
+   Fonts (Outfit, IBM Plex Sans, Roboto Mono) load from Google Fonts
+   via the <link> tags in tokens/head.html - paste that into <head>.
+   No @import here: it chains requests and blocks rendering.
+   ============================================================ */
+
+:root {
+  /* ---- Brand fonts ---- */
+  --font-display: 'Outfit', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans:    'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono:    'Roboto Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* ============================================================
+     RAW COLOR TOKENS
+     ============================================================ */
+
+  /* Paper - page background is white; the stone steps are bands / wells.
+     Warm neutral grey (no yellow cast) so yellow and the colour blocks stay the
+     loudest thing on the page. Stone v2 (2026-10-10) replaced the cream sand
+     (#FBF7E6 / #F5EDCB), which at 1.07:1 on white did not read as a surface. */
+  --paper:    #FFFFFF;   /* page background (white)                       */
+  --paper-2:  #F5F3F0;   /* stone band: alternating sections, card heads   */
+  --paper-3:  #EAE6E0;   /* deepest stone: wells, table heads, bar tracks  */
+  --surface:  #FFFFFF;   /* cards & sheets                                */
+
+  /* Ink - warm near-black text & lines */
+  --ink:      #1C1917;   /* primary text                                    */
+  --ink-2:    #44403C;   /* secondary text, 10.3:1 on white                 */
+  --ink-3:    #625B53;   /* muted / placeholder: >= 4.5:1 on every paper step */
+  --line:     #E0DBD3;   /* hairline: dividers, table rows, card heads      */
+  --line-2:   #C9C2B7;   /* stronger: card contours, section rules          */
+  --line-strong: #857C69;/* control boundaries (inputs, ghost buttons,
+                            answer options): >= 3:1 on paper steps (WCAG 1.4.11) */
+
+  /* ---- Brand: Yellow main · Blue + Green secondary · Red danger ----
+     Plain saturated colours. The base colour (--blue) is for large fills,
+     illustrations and large text (>= 24px, or 19px bold). "-soft" is the
+     solid fill for chips and panels that carry small text: it is the
+     AA shade (= "-600"), so its "-ink" (white; dark ink on yellow) reaches
+     4.5:1. A colour used AS text goes only on white and uses "-600".
+     Never colour-on-colour (no green text on green).
+     Gate: python3 scripts/check-contrast.py */
+
+  /* Yellow - primary (buttons, progress, values on dark panels) */
+  --yellow:      #FFD500;
+  --yellow-600:  #F0C800;  /* hover / press          */
+  --yellow-soft: #FFD500;  /* chip / panel fill      */
+  --yellow-ink:  #1C1917;  /* text on yellow         */
+
+  /* Blue - secondary (panels, chips, correct / selected state) */
+  --blue:      #1E8FC2;
+  --blue-600:  #177AA8;
+  --blue-soft: #177AA8;   /* = blue-600, white text 4.8:1 */
+  --blue-ink:  #FFFFFF;
+
+  /* Green - secondary support (chips, success) */
+  --green:      #00A651;
+  --green-600:  #078342;  /* hover / press, AA text shade */
+  --green-soft: #078342;  /* = green-600, white text 4.9:1 */
+  --green-ink:  #FFFFFF;
+
+  /* Red - danger / important / wrong (use sparingly) */
+  --red:      #E5322D;
+  --red-600:  #C92823;
+  --red-soft: #C92823;   /* = red-600, white text 5.5:1 */
+  --red-ink:  #FFFFFF;
+
+  /* Grape - 5th category tone (colour-coded groups), from the play palette */
+  --grape:      #7A5AC2;
+  --grape-soft: #7A5AC2;  /* white text 5.2:1 */
+  --grape-ink:  #FFFFFF;
+
+  /* Legacy role aliases - older edulab apps use these names */
+  --marigold: var(--yellow); --marigold-600: var(--yellow-600); --marigold-soft: var(--yellow-soft); --marigold-ink: var(--yellow-ink);
+  --teal:     var(--blue);   --teal-600:     var(--blue-600);   --teal-soft:     var(--blue-soft);   --teal-ink:     var(--blue-ink);
+  --sky:      var(--green);                                     --sky-soft:      var(--green-soft);  --sky-ink:      var(--green-ink);
+  --coral:    var(--red);    --coral-600:    var(--red-600);    --coral-soft:    var(--red-soft);    --coral-ink:    var(--red-ink);
+
+  /* Play palette - subject/category colours in the kids app */
+  --play-sun:    #FFD500;
+  --play-grass:  #00A651;
+  --play-berry:  #C6478B;
+  --play-grape:  #7A5AC2;
+  --play-sky:    #1E8FC2;
+  --play-coral:  #E5322D;
+
+  /* ---- Semantic ---- */
+  --success:      #00A651;  --success-soft: #078342;  --success-ink: #FFFFFF;
+  --warning:      #FFD500;  --warning-soft: #FFD500;  --warning-ink: #1C1917;
+  --danger:       #E5322D;  --danger-soft:  #C92823;  --danger-ink:  #FFFFFF;
+  --info:         #1E8FC2;  --info-soft:    #177AA8;  --info-ink:    #FFFFFF;
+
+  /* ---- Functional aliases ---- */
+  --bg:        var(--paper);
+  --fg:        var(--ink);
+  --fg-muted:  var(--ink-2);
+  --primary:   var(--yellow);
+  --on-primary:#1C1917;      /* dark text on yellow */
+  /* White gap + ink band: >= 3:1 on paper, sand, yellow and every chip fill.
+     Pair with `outline: 3px solid transparent` so forced-colours mode still shows focus. */
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 5px var(--ink);
+  /* Range-slider track */
+  --track: color-mix(in srgb, var(--ink) 24%, transparent);
+
+  /* ============================================================
+     SPACING  (4pt base)
+     ============================================================ */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  --sp-12: 48px; --sp-16: 64px; --sp-20: 80px; --sp-24: 96px;
+
+  /* ---- Radii (friendly, generous) ---- */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+
+  /* ---- Elevation - warm, low, soft ---- */
+  --shadow-sm: 0 1px 2px rgba(33,30,26,.10), 0 2px 6px rgba(33,30,26,.06);
+  --shadow-md: 0 6px 18px rgba(33,30,26,.12), 0 1px 3px rgba(33,30,26,.08);
+  --shadow-lg: 0 16px 40px rgba(33,30,26,.12), 0 3px 8px rgba(33,30,26,.06);
+  --shadow-primary:  0 8px 22px color-mix(in srgb, var(--yellow) 30%, transparent);
+  --shadow-marigold: var(--shadow-primary);   /* legacy alias */
+
+  /* ============================================================
+     TYPE SCALE (semantic sizes)
+     ============================================================ */
+  --display-font:  clamp(48px, 6vw, 72px);
+  --h1: 44px; --h2: 33px; --h3: 25px; --h4: 19px;
+  --body-lg: 18px; --body: 16px; --body-sm: 14px;
+  --caption: 13px; --overline: 12px;
+}
+
+/* ============================================================
+   SEMANTIC ELEMENT STYLES
+   Apply via element selectors or .edu-prose wrapper.
+   Element defaults are wrapped in :where(.edu) (zero specificity) so any
+   single class wins: <p class="edu-overline">, <p class="edu-small">,
+   <h1 class="app-title"> keep their own font/size instead of the element default.
+   ============================================================ */
+
+.edu-display, :where(.edu) h1.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--display-font);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+:where(.edu) h1, .edu-h1 {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: var(--h1);
+  line-height: 1.06; letter-spacing: -0.02em; color: var(--ink);
+}
+:where(.edu) h2, .edu-h2 {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: var(--h2);
+  line-height: 1.12; letter-spacing: -0.015em; color: var(--ink);
+}
+:where(.edu) h3, .edu-h3 {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: var(--h3);
+  line-height: 1.2; letter-spacing: -0.01em; color: var(--ink);
+}
+:where(.edu) h4, .edu-h4 {
+  font-family: var(--font-sans);
+  font-weight: 700; font-size: var(--h4);
+  line-height: 1.3; color: var(--ink);
+}
+:where(.edu) p, .edu-p, .edu-body {
+  font-family: var(--font-sans);
+  font-weight: 400; font-size: var(--body);
+  line-height: 1.6; color: var(--ink-2);
+}
+.edu-body-lg { font-family: var(--font-sans); font-size: var(--body-lg); line-height: 1.6; color: var(--ink-2); }
+.edu-small  { font-family: var(--font-sans); font-size: var(--body-sm); line-height: 1.5; color: var(--ink-2); }
+.edu-caption{ font-family: var(--font-sans); font-size: var(--caption); line-height: 1.45; color: var(--ink-3); }
+
+/* Overline - mono, tracked; functional labels only (never above page/section titles) */
+.edu-overline {
+  font-family: var(--font-mono);
+  font-weight: 500; font-size: var(--overline);
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink);
+}
+:where(.edu) code, .edu-mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em; color: var(--ink);
+  background: var(--paper-3); padding: 0.12em 0.4em; border-radius: var(--r-xs);
+}
+
+/* Solid colour blocks (callouts, stat cards, chips): set background: var(--X-soft) and
+   color: var(--X-ink) on the block, add .edu-block, and every heading/paragraph inside
+   inherits that text colour instead of the default ink. */
+.edu-block, .edu-block h1, .edu-block h2, .edu-block h3, .edu-block h4, .edu-block p,
+.edu-block li, .edu-block small { color: inherit; }
+
+body.edu { background: var(--paper); color: var(--ink); font-family: var(--font-sans); }
+
+
+/* ─── App tokens ─── */
+:root {
+  --design-w: 1000;
+  /* panel design size, mirrored in JS */
+  --design-h: 660;
+  --swap-ms: 850ms;
+  --swap-ease: cubic-bezier(.65, 0, .35, 1);
+  --view-ms: 450ms;
+  --on-ink-muted: color-mix(in srgb, var(--paper) 62%, transparent);
+  --on-ink-line: color-mix(in srgb, var(--paper) 16%, transparent);
+}
+
+/* ─── Base ─── */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body.edu { display: flex; flex-direction: column; min-height: 100dvh; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid transparent; outline-offset: 2px; box-shadow: var(--focus-ring); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ic { width: 18px; height: 18px; flex: none; }
+.mono { font-family: var(--font-mono); }
+
+/* ─── Chrome ─── */
+.edu-header { position: sticky; top: 0; z-index: 50; width: 100%; background: var(--paper); border-bottom: 1px solid var(--line-2); }
+.edu-header-inner { max-width: 1600px; margin: 0 auto; padding: 6px 30px; display: flex; align-items: center; gap: 12px; }
+.edu-logo { width: 56px; height: 56px; display: block; margin-right: -6px; }
+.edu-wordmark { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -.02em; color: var(--ink); }
+.grow { flex: 1; }
+.hdr-l { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.edu-seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--paper-2); border-radius: var(--r-pill); flex-wrap: wrap; }
+.edu-seg button { border: none; background: transparent; padding: 7px 14px; border-radius: var(--r-pill); font-family: var(--font-sans); font-weight: 600; font-size: var(--body-sm); color: var(--ink-2); cursor: pointer; transition: background-color .2s, color .2s; }
+.edu-seg button:hover { background: var(--paper-3); }
+.edu-seg button.active { background: var(--yellow); color: var(--yellow-ink); }
+
+.edu-app-title { margin: 0 0 0 14px; padding-left: 14px; border-left: 1px solid var(--line-2, #d9d3c7);
+  font-family: var(--font-display); font-weight: 600; font-size: 38px; letter-spacing: -.02em; line-height: 1.1;
+  color: var(--ink-2, #4a4540); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+/* bigger app title (38px) where the bar has room; step down where it would truncate */
+@media (max-width: 1101px) { .edu-app-title { font-size: 30px; } }
+@media (max-width: 1051px) { .edu-app-title { font-size: 24px; } }
+@media (max-width: 1013px) { .edu-app-title { font-size: 19px; } }
+@media (max-width: 768px) { .edu-app-title { font-size: 38px; } }
+@media (max-width: 640px) { .edu-app-title { font-size: 14px; line-height: 1.15; white-space: normal; margin-left: 8px; padding-left: 8px; } }
+
+.page-head { width: 100%; max-width: 1600px; margin: 0 auto; padding: 14px 30px 12px; text-align: left; }
+.page-q { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.2rem, 2vw, 1.5rem); letter-spacing: -.015em; line-height: 1.25; color: var(--ink); margin: 0; }
+
+/* ─── Stage (focus slots) ─── */
+.band { flex: 1; display: flex; background: var(--paper-2); border-top: 1px solid var(--line-2); min-height: 0; }
+.stage-wrap { flex: 1; display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 1600px; margin: 0 auto; padding: 18px 30px 18px; min-height: 0; }
+.stage { position: relative; flex: 1; min-height: 480px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27%, 430px); gap: 22px; }
+.slot-main { min-height: 0; }
+.side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.sidecard, .narr { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.sidecard { flex: none; }
+.sc-head { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 14px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+.sc-head .txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.sc-head .edu-overline { font-size: 11px; color: var(--ink-3); }
+.sc-head .name { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--ink); }
+.sc-head .ibtn { width: 36px; height: 36px; }
+.sc-body { padding: 10px; }
+.slot-side { width: 100%; aspect-ratio: 1000 / 660; }
+
+/* Panel identity: user screen = black display frame, back end = green. Same tone on the frame, the
+   head, the side-card badge, the narration badge and the timeline lane. */
+.lane-device { --tone: var(--ink); --tone-ink: var(--yellow); }
+.lane-engine { --tone: var(--green-soft); --tone-ink: var(--green-ink); }
+.panel { position: absolute; left: 0; top: 0; width: 1000px; height: 660px; transform-origin: 0 0;
+  background: var(--surface); border: 4px solid var(--tone); border-radius: var(--r-xl); overflow: hidden;
+  box-shadow: var(--shadow-md); transition: transform var(--swap-ms) var(--swap-ease), box-shadow var(--swap-ms); z-index: 1; }
+.panel.is-main { z-index: 3; box-shadow: var(--shadow-lg); }
+.panel.is-side { cursor: pointer; }
+#pEngine { background: var(--paper-2); }
+.panel.is-side:hover { box-shadow: var(--shadow-lg); }
+.stage.no-anim .panel { transition: none; }
+
+.p-head { height: 60px; background: var(--tone); color: var(--tone-ink); display: flex; align-items: center; gap: 12px; padding: 0 18px 0 16px; }
+.p-head h3 { margin: 0; font-family: var(--font-display); font-size: 23px; font-weight: 700; color: inherit; flex: 1; }
+.p-head .badge.on-tone { width: 38px; height: 38px; background: var(--paper); color: var(--tone); }
+.p-head .badge.on-tone .ic { width: 21px; height: 21px; }
+.p-head .chip.tone-stone { background: var(--paper); color: var(--ink); }
+.badge { flex: none; width: 34px; height: 34px; border-radius: var(--r-sm); display: inline-grid; place-items: center; }
+.tone-ink { background: var(--ink); color: var(--yellow); }
+.tone-blue { background: var(--blue-soft); color: var(--blue-ink); }
+.tone-yellow { background: var(--yellow-soft); color: var(--yellow-ink); }
+.tone-green { background: var(--green-soft); color: var(--green-ink); }
+.tone-grape { background: var(--grape-soft); color: var(--grape-ink); }
+.tone-stone { background: var(--paper-3); color: var(--ink); }
+.tone-red { background: var(--red-soft); color: var(--red-ink); }
+.tone-lane { background: var(--tone); color: var(--tone-ink); }
+.tone-ink3 { background: var(--ink-3); color: var(--paper); }
+.chip { font-family: var(--font-mono); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; padding: 5px 11px; border-radius: var(--r-pill); white-space: nowrap; transition: background-color .3s, color .3s; }
+
+/* ─── Device panel ─── */
+#pDevice { border: none; background: var(--ink); padding: 22px 18px 18px; }
+.dev-cam { position: absolute; top: 8px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--ink-2); }
+.app { background: var(--paper); border-radius: 12px; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.app-bar { height: 52px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+.app-bar .badge { width: 32px; height: 32px; border-radius: 9px; }
+.app-bar .badge .ic { width: 18px; height: 18px; }
+.app-name { font-family: var(--font-display); font-weight: 600; font-size: 18px; color: var(--ink); flex: 1; }
+.app-bar .chip { font-size: 12px; }
+.app-meta { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+.msgs { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; padding: 14px 18px; }
+.msg { max-width: 80%; padding: 11px 16px; font-size: 18px; line-height: 1.5; border-radius: 18px; flex: none; animation: msg-in .35s ease-out; }
+.msg.bot { align-self: flex-start; background: var(--paper-2); border: 1px solid var(--line); color: var(--ink); border-bottom-left-radius: 4px; }
+.msg.user { align-self: flex-end; background: var(--ink); color: var(--paper); border-bottom-right-radius: 4px; }
+.msg[hidden] { display: none; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(8px); } }
+.thinking { display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); animation: dot 1.1s infinite ease-in-out; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.caret { display: inline-block; width: 2px; height: 1.1em; background: var(--ink); vertical-align: -3px; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.input-bar { height: 72px; flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.field { flex: 1; height: 50px; display: flex; align-items: center; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); font-size: 18px; color: var(--ink); white-space: nowrap; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.field.active { border-color: var(--ink); box-shadow: 0 0 0 3px var(--yellow); }
+.field .ph { color: var(--ink-3); }
+.send { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-3); color: var(--ink-3); flex: none; transition: background-color .2s, color .2s, transform .12s; }
+.send.ready { background: var(--yellow); color: var(--yellow-ink); }
+.send.press { transform: scale(.88); }
+
+
+/* device: attachment (paperclip, file picker, file chip) */
+.app { position: relative; }
+.clip { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); color: var(--ink-2); flex: none; transition: background-color .2s, color .2s, transform .12s; }
+.clip .ic { width: 22px; height: 22px; }
+.clip.press { background: var(--yellow); color: var(--yellow-ink); border-color: var(--ink); transform: scale(.9); }
+.attach-row { flex: none; display: flex; padding: 0 16px 2px 78px; }
+.fchip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--paper-2); animation: msg-in .35s ease-out; }
+.fchip .badge { width: 34px; height: 34px; border-radius: 9px; }
+.fchip .ft2 { display: flex; flex-direction: column; text-align: left; }
+.fchip .fn { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.3; }
+.fchip .fm { font-size: 12.5px; color: var(--ink-3); line-height: 1.3; }
+.msg.user .fchip { display: flex; background: var(--paper); border-color: var(--paper); margin-bottom: 8px; animation: none; }
+.picker { position: absolute; left: 16px; bottom: 84px; width: 400px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); overflow: hidden; z-index: 5; }
+.picker-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--paper-3); border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.prow { display: flex; align-items: center; gap: 10px; padding: 11px 14px; font-size: 15px; color: var(--ink); border-bottom: 1px solid var(--line); transition: background-color .2s; }
+.prow:last-child { border-bottom: none; }
+.prow .ic { color: var(--ink-3); }
+.prow .sz { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+.prow[data-state="pick"] { background: var(--yellow); color: var(--yellow-ink); font-weight: 600; }
+.prow[data-state="pick"] .ic, .prow[data-state="pick"] .sz { color: var(--yellow-ink); }
+
+/* ─── Engine panel ─── */
+.pipe { height: 108px; display: flex; align-items: flex-start; padding: 18px 26px 0; }
+.node { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 104px; flex: none; }
+.node .badge { width: 50px; height: 50px; border-radius: var(--r-md); background: var(--paper-3); color: var(--ink-3); transition: background-color .3s, color .3s, transform .3s; }
+.node .badge .ic { width: 24px; height: 24px; }
+.node .lbl { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); text-align: center; line-height: 1.3; }
+.node[data-state="done"] .badge { background: var(--ink); color: var(--yellow); }
+.node[data-state="done"] .lbl { color: var(--ink-2); }
+.node[data-state="active"] .badge { background: var(--yellow); color: var(--yellow-ink); transform: scale(1.1); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.node[data-state="active"] .lbl { color: var(--ink); font-weight: 500; }
+.conn { flex: 1; height: 4px; margin-top: 23px; border-radius: var(--r-pill); background: var(--line); position: relative; transition: background-color .3s; }
+.conn[data-state="done"] { background: var(--ink); }
+.conn[data-state="flow"] { background: var(--ink); }
+.conn[data-state="flow"]::after { content: ""; position: absolute; top: -5px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--yellow); border: 2px solid var(--ink); animation: flow 1.2s var(--swap-ease) infinite; }
+@keyframes flow { from { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { left: calc(100% - 14px); opacity: 0; } }
+.paused .conn::after, .paused .dots i, .paused .caret { animation-play-state: paused; }
+
+.views { position: relative; height: 462px; margin: 0 22px; }
+.view { position: absolute; inset: 0; opacity: 0; transform: translateY(14px); transition: opacity var(--view-ms), transform var(--view-ms); pointer-events: none; display: flex; flex-direction: column; gap: 12px; }
+.view.on { opacity: 1; transform: none; }
+.v-label { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--ink); display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line-2); }
+.v-label .badge { width: 36px; height: 36px; }
+.reveal { transition: opacity .3s, transform .3s; }
+.reveal.hide { opacity: 0; transform: translateY(10px); }
+.callout { border-radius: var(--r-md); padding: 13px 18px; font-size: 15px; line-height: 1.5; }
+.field-l { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+
+/* route: the company on the left, the provider on the right, the question and the file travel between them */
+.route { --zone-w: 260px; --pkt-w: 228px; --pkt-pad: 16px; position: relative; flex: none; height: 326px; display: grid; grid-template-columns: var(--zone-w) 1fr var(--zone-w); }
+.zone { background: var(--surface); border: 1.5px solid var(--zone); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .3s; }
+.zone-home { --zone: var(--blue-soft); --zone-ink: var(--blue-ink); }
+.zone-away { --zone: var(--ink); --zone-ink: var(--yellow); }
+.zone-h { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; background: var(--zone); color: var(--zone-ink); font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.zone-h .nm { flex: 1; white-space: nowrap; }
+.zone-h .chip { background: var(--paper); color: var(--ink); font-size: 10.5px; letter-spacing: .04em; padding: 3px 8px; }
+.zone-b { flex: none; height: 98px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ink-2); font-size: 13px; }
+.zone-b .ic { width: 32px; height: 32px; color: var(--ink); }
+.zone[data-state="received"] { box-shadow: 0 0 0 3px var(--paper-2), 0 0 0 6px var(--yellow); }
+.slot { position: absolute; width: var(--pkt-w); height: 52px; border: 1.5px dashed var(--line-strong); border-radius: var(--r-md); }
+.slot.q { top: 156px; } .slot.f { top: 226px; }
+.slot.home { left: var(--pkt-pad); } .slot.away { right: var(--pkt-pad); }
+.lane { position: relative; }
+.lane-top { position: absolute; top: 6px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.lane-net { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--ink); }
+.lane-enc { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); }
+.lane-enc .ic { width: 14px; height: 14px; }
+.track { position: absolute; left: 12px; right: 16px; height: 2px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 8px, transparent 8px 14px); }
+.track::after { content: ""; position: absolute; right: -8px; top: -5px; border-left: 9px solid var(--line-strong); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.track.q { top: 181px; } .track.f { top: 251px; }
+.eu-line { position: absolute; left: 50%; top: 104px; bottom: 34px; width: 0; border-left: 2px dashed var(--ink); }
+.eu-line .chip { position: absolute; top: -26px; left: 0; transform: translateX(-50%); }
+.lane-bot { position: absolute; bottom: 4px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.lane-bot .ic { width: 15px; height: 15px; }
+.pkt, .vtile { display: flex; align-items: center; gap: 10px; padding: 0 10px 0 8px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--r-md); }
+.pkt { position: absolute; left: var(--pkt-pad); width: var(--pkt-w); height: 52px; box-shadow: var(--shadow-sm); z-index: 2; transition: opacity .3s, box-shadow .3s; }
+#pktQ { top: 156px; } #pktF { top: 226px; }
+.pkt[data-state="none"] { opacity: 0; }
+.pkt[data-state="ready"], .pkt[data-state="transit"] { box-shadow: 0 0 0 3px var(--yellow), var(--shadow-md); }
+.pkt .badge, .vtile .badge { width: 34px; height: 34px; border-radius: 9px; }
+.pk-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pk-n { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.pk-m { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); line-height: 1.3; white-space: nowrap; }
+.pk-lock { position: absolute; top: -11px; left: -11px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--yellow); display: grid; place-items: center; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; }
+.pk-lock .ic { width: 13px; height: 13px; }
+.pkt[data-state="transit"] .pk-lock { opacity: 1; transform: none; }
+.pk-tag { position: absolute; top: -10px; right: 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--r-pill); white-space: nowrap; }
+
+/* read: the server opens the file and reads every row */
+.read-wrap { flex: none; display: grid; grid-template-columns: 1fr 262px; gap: 20px; align-items: start; }
+.ftable { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden; }
+.frow { display: grid; grid-template-columns: var(--cols); gap: 12px; align-items: center; height: 41px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); transition: background-color .25s, opacity .25s; }
+.frow.fh { height: 36px; background: var(--paper-3); font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.frow.ff { display: flex; height: 36px; border-bottom: none; font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
+.frow[data-state="idle"] { opacity: .4; }
+.frow[data-state="scan"] { background: var(--yellow); color: var(--yellow-ink); }
+.fc { justify-self: start; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 7px; margin-left: -7px; border-radius: 7px; transition: background-color .25s, color .25s; }
+.frow[data-state="read"] .fc[data-hot="1"] { background: var(--red-soft); color: var(--red-ink); }
+.read-side { display: flex; flex-direction: column; gap: 12px; }
+.legend { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); margin: 0; }
+.legend .sw { flex: none; width: 14px; height: 14px; border-radius: 4px; margin-top: 2px; }
+
+/* prompt */
+.aug { flex: none; display: grid; grid-template-columns: 1fr 270px; gap: 20px; align-items: start; }
+.pdoc { background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.pdoc .ttl { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+.pb { border-radius: var(--r-md); padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+.pb .edu-overline { font-size: 10px; display: block; margin-bottom: 3px; color: inherit; }
+.pb .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.statk { border-radius: var(--r-lg); padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.statk .num { font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; }
+.statk .cap { font-size: 14px; line-height: 1.4; }
+.statk.tone-ink .num { color: var(--yellow); }
+.statk.tone-ink .cap { color: var(--paper); }
+.read-side .statk, .stats4 .statk { padding: 16px 18px; }
+.read-side .statk .num, .stats4 .statk .num { font-size: 38px; }
+.read-side .statk .cap, .stats4 .statk .cap { font-size: 13px; }
+
+/* generate */
+.box { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden; }
+.box-h { background: var(--paper-3); border-bottom: 1px solid var(--line); padding: 10px 16px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+.box-b { padding: 16px; }
+.arrow { display: grid; place-items: center; color: var(--ink-3); }
+.arrow .ic { width: 28px; height: 28px; }
+.model { background: var(--ink); color: var(--paper); border-radius: var(--r-xl); padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; transition: box-shadow .3s; }
+.model .ic { width: 38px; height: 38px; color: var(--yellow); }
+.model .nm { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.25; }
+.model .sub { font-family: var(--font-mono); font-size: 11px; color: var(--on-ink-muted); }
+.model.busy { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--yellow); }
+.gen { flex: 1; display: grid; grid-template-columns: 230px 44px 1fr; align-items: center; min-height: 0; }
+.gen .model { justify-content: center; min-height: 260px; }
+.gen-right { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.stream { font-size: 16px; line-height: 1.55; color: var(--ink); min-height: 140px; }
+
+/* store: what stays on the provider's server */
+.store-wrap { flex: none; display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: stretch; }
+.vault-b { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; }
+.vtile { height: 58px; border-width: 1px; border-color: var(--line-2); background: var(--paper-2); position: relative; }
+.keep4 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kcard { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+.kcard .hd { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; background: var(--paper-3); border-bottom: 1px solid var(--line); }
+.kcard .hd .badge { width: 28px; height: 28px; border-radius: 8px; }
+.kcard .hd .badge .ic { width: 16px; height: 16px; }
+.kcard .hd .kt { flex: 1; font-size: 14.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.kcard .hd .chip { font-size: 10.5px; letter-spacing: .03em; padding: 3px 8px; }
+.kcard .bd { padding: 12px 14px 16px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+
+/* risks: every risk of this example in one grid; the tone says whether it applies */
+.risks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.rcard { background: var(--surface); border: 1.5px solid var(--rk); border-radius: var(--r-lg); overflow: hidden; }
+.rcard[data-state="on"] { --rk: var(--red-soft); --rk-ink: var(--red-ink); }
+.rcard[data-state="less"] { --rk: var(--ink-3); --rk-ink: var(--paper); }
+.rcard[data-state="off"] { --rk: var(--green-soft); --rk-ink: var(--green-ink); }
+.rcard .hd { display: flex; align-items: center; gap: 9px; padding: 9px 10px 0; }
+.rcard .rn { flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--rk); color: var(--rk-ink); display: grid; place-items: center; font: 500 12px var(--font-mono); }
+.rcard .rt { flex: 1; font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.rcard .rs { flex: none; display: grid; color: var(--rk); }
+.rcard .rs .ic { width: 17px; height: 17px; }
+.rcard .bd { padding: 7px 12px 13px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.rlegend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 12.5px; color: var(--ink-2); }
+.rlegend span { display: inline-flex; align-items: center; gap: 7px; }
+.rlegend i { width: 13px; height: 13px; border-radius: 4px; }
+
+/* summary */
+.stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.optlist { display: flex; flex-direction: column; gap: 10px; }
+.opt { display: grid; grid-template-columns: 36px 1fr auto; gap: 1px 12px; align-items: center; padding: 11px 14px 11px 12px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-md); }
+.opt .badge { grid-row: 1 / 3; width: 36px; height: 36px; }
+.opt .ot { grid-column: 2; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.opt .od { grid-column: 2; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.opt .chip { grid-row: 1 / 3; grid-column: 3; }
+.opt[data-used="1"] { border: 1.5px solid var(--green-soft); }
+
+/* ─── Narration card ─── */
+.narr { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.narr .card-head { background: var(--paper-2); border-bottom: 1px solid var(--line); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.narr .card-head .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.narr .card-head h2 { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--ink); }
+.narr .card-head .badge { width: 40px; height: 40px; }
+.narr .count { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); white-space: nowrap; align-self: flex-start; }
+.lane-tag { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.lane-tag::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--tone); }
+.nicons > span { display: none; }
+.nicons > span.cur { display: contents; }
+.narr .card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; overflow: auto; }
+.narr .card-body p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.keyidea { display: flex; gap: 10px; align-items: flex-start; background: var(--yellow-soft); color: var(--yellow-ink); border-radius: var(--r-md); padding: 9px 13px; font-family: var(--font-display); font-size: 16.5px; line-height: 1.3; }
+.keyidea .ic { margin-top: 2px; }
+.keyidea strong { font-weight: 600; }
+
+/* timeline bar: two lanes, the focus jumps between them */
+.tlbar { flex: none; display: flex; align-items: center; gap: 18px; padding: 10px 16px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.ctrls { display: flex; align-items: center; gap: 8px; }
+.lanes { flex: 1; display: grid; grid-template-columns: 112px repeat(var(--steps, 10), minmax(0, 1fr)); grid-auto-rows: 16px; row-gap: 8px; column-gap: 5px; align-items: center; }
+.lane-l { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.lane-l .ldot { width: 12px; height: 12px; border-radius: 4px; background: var(--tone); flex: none; }
+.lanes .gap { height: 2px; background: var(--line); }
+.cell { height: 16px; padding: 0; border: none; border-radius: var(--r-pill); background: var(--paper-3); cursor: pointer; position: relative; overflow: hidden; }
+.cell span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--yellow); border-radius: var(--r-pill); }
+.cell.done { background: var(--tone); }
+.cell.cur { background: var(--paper-3); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.ibtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color .2s; }
+.ibtn:hover { background: var(--paper-2); }
+.ibtn.primary { width: 48px; height: 48px; border: none; background: var(--yellow); color: var(--yellow-ink); box-shadow: var(--shadow-primary); }
+.ibtn.primary:hover { background: var(--yellow-600); }
+.ibtn.txt { width: auto; padding: 0 12px; border-radius: var(--r-pill); font-family: var(--font-mono); font-size: 13px; gap: 6px; display: inline-flex; align-items: center; }
+.play-ic, .pause-ic { display: none; }
+#bPlay[data-playing="true"] .pause-ic, #bPlay[data-playing="false"] .play-ic { display: contents; }
+/* step-by-step mode: a finished step turns the play button into "Next step" */
+.next-ic { display: none; }
+#bPlay[data-held="true"] { width: auto; padding: 0 20px; border-radius: var(--r-pill); }
+#bPlay[data-held="true"] .play-ic, #bPlay[data-held="true"] .pause-ic { display: none; }
+#bPlay[data-held="true"] .next-ic { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-weight: 700; font-size: 15px; white-space: nowrap; animation: msg-in .35s ease-out; }
+.ibtn.txt[aria-pressed="true"] { background: var(--ink); color: var(--yellow); border-color: var(--ink); }
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+  .edu-header-inner { padding: 6px 16px; flex-wrap: wrap; }
+  .hdr-l, .edu-header-inner .grow { display: none; }
+  .edu-header-inner #scSeg { order: 3; flex-basis: 100%; justify-content: center; margin-bottom: 6px; }
+  .edu-header-inner #langSeg { margin-left: auto; }
+  .edu-header-inner { gap: 8px; }
+  .edu-app-title { flex: 1 1 0; }  /* shrink instead of pushing PL/EN onto its own row */
+  .page-head { padding: 12px 16px 10px; }
+  .stage-wrap { padding: 14px 16px 20px; }
+  .band, .stage-wrap { flex: none; min-height: auto; }
+  .stage { flex: none; grid-template-columns: 1fr; min-height: 0; gap: 14px; }
+  .slot-main { aspect-ratio: 1000 / 660; }
+  .sc-body .slot-side { width: 70%; }
+  .narr { flex: none; }
+  .tlbar { flex-wrap: wrap; gap: 12px; }
+  .lanes { order: 3; flex-basis: 100%; grid-template-columns: 84px repeat(var(--steps, 10), minmax(0, 1fr)); }
+}
+@media (min-width: 769px) and (max-height: 870px) {
+  .stage { grid-template-columns: minmax(0, 1fr) clamp(340px, 33%, 460px); }
+  .sc-head { padding: 6px 10px 6px 12px; }
+  .sc-body { display: flex; justify-content: center; padding: 8px; }
+  .sc-body .slot-side { width: 58%; }
+  .narr .card-head { padding: 8px 14px; }
+  .narr .card-head h2 { font-size: 17.5px; }
+  .narr .card-head .badge { width: 34px; height: 34px; }
+  .narr .card-body { padding: 10px 14px; gap: 8px; }
+  .narr .card-body p { font-size: 13.5px; line-height: 1.45; }
+  .keyidea { font-size: 15px; padding: 7px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .view, .reveal { transition: none; }
+}
+</style>
+</head>
+<body class="edu">
+<header class="edu-header"><div class="edu-header-inner">
+  <img class="edu-logo" alt="edulab" src="edulab-mark-ink.png">
+  <span class="edu-wordmark">edulab</span>
+  <h1 class="edu-app-title" data-i18n="title"></h1>
+  <span class="grow"></span>
+  <span class="hdr-l" data-i18n="scenarioLabel"></span>
+  <div class="edu-seg" role="group" id="scSeg"></div>
+  <div class="edu-seg" role="group" aria-label="Język / Language" id="langSeg">
+    <button type="button" data-lang="pl">PL</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</div></header>
+
+<header class="page-head">
+  <p class="page-q" data-i18n="question"></p>
+</header>
+
+<main class="band">
+<div class="stage-wrap">
+  <div class="stage" id="stage" data-playing="true">
+    <div class="slot-main" id="slotMain"></div>
+    <aside class="side">
+      <section class="sidecard" aria-labelledby="sideName">
+        <div class="sc-head">
+          <span class="badge nicons" id="sideBadge"><span data-for="device"><i data-lucide="monitor" class="ic"></i></span><span data-for="engine"><i data-lucide="workflow" class="ic"></i></span></span>
+          <span class="txt"><span class="edu-overline" data-i18n="sideLabel"></span><span class="name" id="sideName"></span></span>
+          <button type="button" class="ibtn" id="swapBtn"><i data-lucide="arrow-left-right" class="ic"></i></button>
+        </div>
+        <div class="sc-body"><div class="slot-side" id="slotSide"></div></div>
+      </section>
+      <section class="narr" aria-labelledby="nTitle">
+        <div class="card-head">
+          <span class="badge nicons" id="nIcons"></span>
+          <span class="txt"><span class="lane-tag" id="nLane"></span><h2 id="nTitle"></h2></span>
+          <span class="count" id="nCount"></span>
+        </div>
+        <div class="card-body">
+          <div class="keyidea edu-block" id="nKeyBox"><i data-lucide="lightbulb" class="ic"></i><strong id="nKey"></strong></div>
+          <p id="nDesc"></p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ─── Device panel ─── -->
+    <section class="panel" id="pDevice" data-panel="device" aria-labelledby="dTitle">
+      <h3 id="dTitle" class="sr-only" data-i18n="deviceTitle"></h3>
+      <span class="dev-cam" aria-hidden="true"></span>
+      <div class="app">
+        <div class="app-bar">
+          <span class="badge tone-yellow"><i data-lucide="bot" class="ic"></i></span>
+          <span class="app-name" data-i18n="appName"></span>
+          <span class="app-meta" data-i18n="appMeta"></span>
+          <span class="chip tone-stone" id="dStatus"></span>
+        </div>
+        <div class="msgs" id="msgs">
+          <div class="msg bot" data-i18n="greeting"></div>
+          <div class="msg user" id="mUser" hidden></div>
+          <div class="msg bot" id="mThink" hidden><span class="thinking"><span class="dots"><i></i><i></i><i></i></span><span id="thinkTxt"></span></span></div>
+          <div class="msg bot" id="mAns" hidden><div id="ansTxt"></div></div>
+        </div>
+        <div class="attach-row" id="attachRow" hidden></div>
+        <div class="input-bar">
+          <span class="clip" id="clipBtn"><i data-lucide="paperclip" class="ic"></i></span>
+          <div class="field" id="field"><span id="fieldTxt"></span><span class="caret" id="caret"></span><span class="ph" id="fieldPh" data-i18n="placeholder"></span></div>
+          <span class="send" id="sendBtn"><i data-lucide="send-horizontal" class="ic"></i></span>
+        </div>
+        <div class="picker reveal hide" id="picker" data-open="false">
+          <div class="picker-h"><i data-lucide="folder-open" class="ic"></i><span data-i18n="pickerTitle"></span></div>
+          <div id="pickerRows"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Engine panel ─── -->
+    <section class="panel" id="pEngine" data-panel="engine" aria-labelledby="eTitle">
+      <div class="p-head">
+        <span class="badge on-tone"><i data-lucide="workflow" class="ic"></i></span>
+        <h3 id="eTitle" data-i18n="engineTitle"></h3>
+        <span class="chip tone-stone" id="eStatus"></span>
+      </div>
+      <div class="pipe" id="pipe"></div>
+      <div class="views">
+        <div class="view" data-view="route">
+          <div class="v-label"><span class="badge tone-yellow"><i data-lucide="route" class="ic"></i></span><span id="routeLabel"></span></div>
+          <div class="route" id="route">
+            <div class="zone zone-home">
+              <div class="zone-h"><i data-lucide="building-2" class="ic"></i><span class="nm" data-i18n="zoneHome"></span><span class="chip" data-i18n="zoneHomeTag"></span></div>
+              <div class="zone-b"><i data-lucide="laptop" class="ic"></i><span data-i18n="zoneHomeCap"></span></div>
+            </div>
+            <div class="lane">
+              <div class="lane-top">
+                <span class="lane-net"><i data-lucide="globe" class="ic"></i><span data-i18n="laneNet"></span></span>
+                <span class="lane-enc"><i data-lucide="lock" class="ic"></i><span data-i18n="laneEnc"></span></span>
+              </div>
+              <span class="track q"></span><span class="track f"></span>
+              <div class="eu-line"><span class="chip tone-ink" data-i18n="euBorder"></span></div>
+              <div class="lane-bot"><i data-lucide="waves" class="ic"></i><span data-i18n="ocean"></span></div>
+            </div>
+            <div class="zone zone-away" id="zoneAway" data-state="waiting">
+              <div class="zone-h"><i data-lucide="building" class="ic"></i><span class="nm" data-i18n="zoneAway"></span><span class="chip" data-i18n="zoneAwayTag"></span></div>
+              <div class="zone-b"><i data-lucide="server" class="ic"></i><span data-i18n="zoneAwayCap"></span></div>
+            </div>
+            <span class="slot q home"></span><span class="slot f home"></span><span class="slot q away"></span><span class="slot f away"></span>
+            <div class="pkt" id="pktQ" data-state="none" data-k="0">
+              <span class="badge tone-stone"><i data-lucide="message-square" class="ic"></i></span>
+              <span class="pk-t"><span class="pk-n" data-i18n="pktQ"></span><span class="pk-m" data-i18n="pktQMeta"></span></span>
+              <span class="pk-lock"><i data-lucide="lock" class="ic"></i></span>
+            </div>
+            <div class="pkt" id="pktF" data-state="none" data-k="0"></div>
+          </div>
+          <div class="callout tone-stone edu-block" id="routeNote"></div>
+        </div>
+        <div class="view" data-view="read">
+          <div class="v-label"><span class="badge tone-yellow"><i data-lucide="file-search" class="ic"></i></span><span id="readLabel"></span></div>
+          <div class="read-wrap">
+            <div class="ftable" id="ftable"></div>
+            <div class="read-side">
+              <div class="statk tone-ink"><span class="num" id="readNum">0</span><span class="cap" id="readCap"></span></div>
+              <div class="statk edu-block" id="hotStat"><span class="num" id="hotNum">0</span><span class="cap" id="hotCap"></span></div>
+              <p class="legend"><span class="sw" id="legendSw"></span><span id="legendTxt"></span></p>
+            </div>
+          </div>
+          <div class="callout edu-block reveal" id="readNote"></div>
+        </div>
+        <div class="view" data-view="prompt">
+          <div class="v-label"><span class="badge tone-yellow"><i data-lucide="layers" class="ic"></i></span><span data-i18n="v_prompt"></span></div>
+          <div class="aug">
+            <div class="pdoc">
+              <div class="ttl"><i data-lucide="file-code-2" class="ic"></i><span data-i18n="promptTitle"></span></div>
+              <div class="pb tone-stone reveal" id="pbI"><span class="edu-overline" data-i18n="pInstr"></span><span id="pbITxt"></span></div>
+              <div class="pb edu-block reveal" id="pbF"><span class="edu-overline" id="pbFLabel"></span><div id="pbFTxt"></div></div>
+              <div class="pb tone-yellow edu-block reveal" id="pbQ"><span class="edu-overline" data-i18n="pQ"></span><span id="pbQTxt"></span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="statk tone-ink"><span class="num" id="tokNum">0</span><span class="cap" data-i18n="tokCount"></span></div>
+              <div class="callout tone-yellow edu-block reveal" id="promptNote" data-i18n="promptNote"></div>
+            </div>
+          </div>
+        </div>
+        <div class="view" data-view="generate">
+          <div class="v-label"><span class="badge tone-yellow"><i data-lucide="bot" class="ic"></i></span><span data-i18n="v_generate"></span></div>
+          <div class="gen">
+            <div class="model busy" id="llmBox"><i data-lucide="bot" class="ic"></i><span class="nm" data-i18n="llmName"></span><span class="sub" data-i18n="llmSub"></span></div>
+            <div class="arrow"><i data-lucide="arrow-right" class="ic"></i></div>
+            <div class="gen-right">
+              <div class="box"><div class="box-h" data-i18n="outLabel"></div><div class="box-b"><div class="stream" id="stream"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="view" data-view="store">
+          <div class="v-label"><span class="badge tone-yellow"><i data-lucide="archive" class="ic"></i></span><span data-i18n="v_store"></span></div>
+          <div class="store-wrap">
+            <div class="zone zone-away">
+              <div class="zone-h"><i data-lucide="server" class="ic"></i><span class="nm" data-i18n="vaultTitle"></span><span class="chip" data-i18n="zoneAwayTag"></span></div>
+              <div class="vault-b" id="vault"></div>
+            </div>
+            <div class="keep4" id="keep4"></div>
+          </div>
+          <div class="callout edu-block reveal" id="storeNote"></div>
+        </div>
+        <div class="view" data-view="risks">
+          <div class="v-label"><span class="badge tone-yellow"><i data-lucide="shield-alert" class="ic"></i></span><span data-i18n="v_risks"></span></div>
+          <div class="risks" id="risks"></div>
+          <div class="rlegend reveal" id="riskLegend">
+            <span><i class="tone-red"></i><span data-i18n="rk_on"></span></span>
+            <span><i class="tone-ink3"></i><span data-i18n="rk_less"></span></span>
+            <span><i class="tone-green"></i><span data-i18n="rk_off"></span></span>
+          </div>
+        </div>
+        <div class="view" data-view="summary">
+          <div class="v-label"><span class="badge tone-yellow"><i data-lucide="shield-check" class="ic"></i></span><span data-i18n="v_summary"></span></div>
+          <div class="stats4" id="stats4"></div>
+          <div class="field-l" data-i18n="saferTitle"></div>
+          <div class="optlist" id="optList"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="tlbar">
+    <div class="ctrls">
+      <button type="button" class="ibtn" id="bPrev"><i data-lucide="skip-back" class="ic"></i></button>
+      <button type="button" class="ibtn primary" id="bPlay"><span class="play-ic"><i data-lucide="play" class="ic"></i></span><span class="pause-ic"><i data-lucide="pause" class="ic"></i></span><span class="next-ic"><span id="nextTxt"></span><i data-lucide="arrow-right" class="ic"></i></span></button>
+      <button type="button" class="ibtn" id="bNext"><i data-lucide="skip-forward" class="ic"></i></button>
+      <button type="button" class="ibtn" id="bRestart"><i data-lucide="rotate-ccw" class="ic"></i></button>
+    </div>
+    <div class="lanes" id="lanes" role="group"></div>
+    <button type="button" class="ibtn txt" id="bMode"><i data-lucide="footprints" class="ic"></i><span id="modeTxt"></span></button>
+    <button type="button" class="ibtn txt" id="bSpeed"><i data-lucide="gauge" class="ic"></i><span id="speedTxt">1×</span></button>
+  </div>
+</div>
+</main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+// ─── Constants ───
+const DESIGN_W = 1000;
+const DESIGN_H = 660;
+const SPEEDS = [1, 1.5, 2, 0.5];
+const LANG_KEY = 'publicChat.lang';
+const MODE_KEY = 'publicChat.stepMode';
+
+const T = {
+  pl: {
+    title: 'Publiczny czat od środka', question: 'Dokąd trafiają pytanie i firmowy plik?',
+    deviceTitle: 'Ekran użytkownika', engineTitle: 'Co dzieje się w tle',
+    sideLabel: 'Drugi plan', sideHint: 'Zamień panele (F)',
+    lane_device: 'Ekran', lane_engine: 'Zaplecze',
+    appName: 'Czat AI', appMeta: 'prywatne konto · plan darmowy',
+    greeting: 'Cześć! W czym mogę dziś pomóc?',
+    placeholder: 'Zapytaj o cokolwiek…', pickerTitle: 'Dysk firmowy › Sprzedaż',
+    scenarioLabel: 'Przykład', stepsLabel: 'Kroki demo',
+    stepOf: 'Krok {i} z {n}',
+    ctrl_prev: 'Poprzedni krok', ctrl_play: 'Odtwórz / pauza', ctrl_next: 'Następny krok', ctrl_restart: 'Od początku', ctrl_speed: 'Tempo',
+    dev_idle: 'gotowy', dev_type: 'pisze', dev_attach: 'dodaje plik', dev_send: 'wysyła', dev_wait: 'czeka', dev_answer: 'odpowiada', dev_done: 'gotowe',
+    eng_idle: 'czeka', eng_send: 'start', eng_route: 'przesyłanie', eng_read: 'odczyt pliku', eng_prompt: 'prompt', eng_generate: 'generowanie', eng_store: 'zapis', eng_risks: 'ryzyka', eng_done: 'zakończone',
+    think_send: 'Wysyłam…', think_route: 'Przesyłam plik…', think_read: 'Czytam plik…', think_prompt: 'Analizuję dane…',
+    pipe_laptop: 'Komputer w firmie', pipe_net: 'Internet', pipe_server: 'Serwer w USA', pipe_prompt: 'Prompt', pipe_llm: 'Model AI', pipe_store: 'Zapis u dostawcy',
+    v_route: 'Droga danych: z firmy do dostawcy', v_route_go: 'Pytanie i plik w drodze do USA', v_read: 'Serwer czyta plik {file}', v_prompt: 'Składanie promptu', v_generate: 'Generowanie odpowiedzi', v_store: 'Co zostaje na serwerze dostawcy', v_risks: 'Lista ryzyk w tym przykładzie', v_summary: 'Co wyszło z firmy',
+    zoneHome: 'Twoja firma', zoneHomeTag: 'Polska · UE', zoneHomeCap: 'Komputer pracownika',
+    zoneAway: 'Dostawca czatu', zoneAwayTag: 'USA', zoneAwayCap: 'Centrum danych',
+    laneNet: 'Internet', laneEnc: 'połączenie szyfrowane', euBorder: 'granica UE', ocean: 'Ocean Atlantycki',
+    pktQ: 'Pytanie', pktQMeta: 'tekst wiadomości',
+    tag_pii: 'dane osobowe', tag_secret: 'tajemnica firmy', tag_safe: 'bez danych osobowych',
+    unit_rows: 'wierszy', unit_pages: 'stron',
+    routeNote: 'Każda wiadomość ma tę samą trasę: komputer w firmie, internet, serwer dostawcy w USA.',
+    routeNoteDone: 'Pytanie i plik są już na serwerze w USA. Szyfrowanie chroniło je tylko w drodze: dostawca widzi pełną treść.',
+    readCapTail: 'odczytanych z pliku', hot_pii: 'pól z danymi osobowymi', hot_secret: 'stron objętych klauzulą poufności',
+    legendHot: 'Czerwone pola: dane, które nie powinny opuszczać firmy. To oznaczenie z tego demo, serwer ich nie wyróżnia.',
+    legendSafe: 'Brak czerwonych pól: w tym pliku nie ma danych osobowych.',
+    promptTitle: 'Prompt dla modelu', pInstr: 'Instrukcja dostawcy', pFile: 'Treść pliku', pQ: 'Pytanie',
+    instr: 'Jesteś pomocnym asystentem. Odpowiadaj w języku użytkownika i korzystaj z załączonych plików.',
+    fileAll: '… i tak dalej: cały plik, {units}',
+    tokCount: '≈ tokenów w prompcie',
+    promptNote: 'Model nie dostaje pliku jako załącznika. Dostaje całą jego treść jako tekst.',
+    llmName: 'Model językowy', llmSub: 'token po tokenie', outLabel: 'Odpowiedź (strumień)',
+    vaultTitle: 'Serwer dostawcy', vQ: 'Pytanie', vQMeta: 'tekst wiadomości', vA: 'Odpowiedź', vAMeta: 'tekst modelu',
+    k_history_t: 'Historia rozmowy', k_history_c: 'do usunięcia', k_history_d: 'Pytanie, odpowiedź i plik zostają na koncie, dopóki użytkownik sam ich nie usunie.',
+    k_copies_t: 'Kopie po usunięciu', k_copies_c: 'np. 30 dni', k_copies_d: 'Po skasowaniu rozmowy dostawca zwykle trzyma kopie jeszcze przez pewien czas.',
+    k_review_t: 'Wgląd pracowników', k_review_c: 'wybrane rozmowy', k_review_d: 'Część rozmów mogą czytać ludzie, na przykład przy kontroli nadużyć albo ocenie jakości.',
+    k_training_t: 'Trening modeli', k_training_c: 'zależy od ustawień', k_training_d: 'W planach darmowych i prywatnych rozmowy mogą posłużyć do uczenia kolejnych modeli.',
+    rk_on: 'dotyczy tego przykładu', rk_less: 'mniejsze w tym przykładzie', rk_off: 'nie dotyczy tego przykładu',
+    r_transfer_t: 'Dane osobowe poza UE', r_transfer_d: 'Dane osobowe trafiają do USA, gdzie obowiązuje inne prawo i mogą po nie sięgnąć tamtejsze służby.',
+    r_nodpa_t: 'Brak umowy z dostawcą', r_nodpa_d: 'Na prywatnym koncie firma nie ma umowy powierzenia danych, której wymaga RODO.',
+    r_secret_t: 'Ujawnienie tajemnicy firmy', r_secret_d: 'Listy klientów, ceny i umowy trafiają do podmiotu trzeciego. Grożą za to kary umowne.',
+    r_retention_t: 'Brak kontroli nad kopiami', r_retention_d: 'Firma nie wie, jak długo dostawca trzyma dane, i nie może ich sama usunąć.',
+    r_training_t: 'Trening modeli', r_training_d: 'Treść rozmowy może posłużyć do uczenia modeli, zależnie od ustawień konta.',
+    r_review_t: 'Wgląd obcych osób', r_review_d: 'Rozmowy mogą czytać pracownicy dostawcy i jego podwykonawcy.',
+    r_account_t: 'Konto poza zasięgiem firmy', r_account_d: 'Słabe hasło albo odejście pracownika: rozmowy z danymi firmy zostają na jego koncie.',
+    r_trace_t: 'Brak śladu w firmie', r_trace_d: 'Nikt w firmie nie wie, co wysłano, więc naruszenia nie da się zgłosić ani naprawić.',
+    r_answer_t: 'Błędna odpowiedź', r_answer_d: 'Model może pomylić się w liczbach. Wynik trzeba sprawdzić, zanim się go użyje.',
+    s_risks_t: 'Lista ryzyk', s_risks_k: 'W tym przykładzie w pełni występuje {riskOn} z {riskAll} ryzyk.',
+    s_risks_d: 'Czerwone ryzyka dotyczą tego przykładu w pełni, szare są mniejsze, zielone nie występują. Większość ma jedno źródło: dane leżą na cudzym serwerze, na zasadach, których firma nie ustalała.',
+    stat_files: 'plik wysłany na serwer w USA', statUnitsTail: 'odczytanych w całości', stat_dpa: 'umów firmy z dostawcą czatu',
+    saferTitle: 'Bezpieczniejsze drogi', optUsed: 'użyte w tym przykładzie',
+    opt_biz_t: 'Firmowa wersja czatu', opt_biz_d: 'Umowa powierzenia danych i rozmowy poza treningiem modeli, u części dostawców serwery w UE. Plany biznesowe ChatGPT, Claude, Gemini, Copilot.',
+    opt_anon_t: 'Anonimizacja przed wysłaniem', opt_anon_d: 'Usuń nazwiska, adresy i nazwy kontrahentów. Zostaw tylko to, czego potrzebuje pytanie.',
+    opt_local_t: 'Model lokalny albo chmura w UE', opt_local_d: 'Dane nie opuszczają firmy lub Unii. Na przykład Bielik albo Llama na własnym serwerze.',
+    s_idle_t: 'Pracownik otwiera publiczny czat', s_idle_k: 'Po drugiej stronie czatu jest serwer w USA.',
+    s_idle_d: 'Publiczny czat AI, na przykład ChatGPT, Gemini albo Claude, otwarty na prywatnym koncie. Na ekranie wygląda jak zwykły komunikator. Najwięksi dostawcy to firmy amerykańskie i tam najczęściej przetwarzają dane.',
+    s_type_t: 'Pisanie pytania', s_type_k: '',
+    s_type_d: 'Pracownik wpisuje polecenie. Dopóki go nie wyśle, tekst zostaje na jego komputerze.',
+    s_attach_t: 'Dodanie firmowego pliku', s_attach_k: 'Do czatu trafia cały plik, nie tylko potrzebny fragment.',
+    s_attach_d: 'Pracownik wybiera plik z firmowego dysku. Czat przyjmuje go w całości: {units}, razem ze wszystkim, co jest w środku.',
+    s_send_t: 'Wysłanie pytania z plikiem', s_send_k: 'Enter: pytanie i plik opuszczają komputer.',
+    s_send_d: 'Na ekranie pojawia się wiadomość z załącznikiem i informacja, że czat pracuje. To, co dzieje się dalej, widać dopiero na zapleczu.',
+    s_route_t: 'Pytanie i plik lecą do USA', s_route_k: 'Dane opuszczają firmę i Unię Europejską.',
+    s_route_d: 'Połączenie jest szyfrowane, więc po drodze nikt nie podejrzy treści. W większości czatów plik zaczyna się przesyłać już po dodaniu, a pytanie dołącza po naciśnięciu Enter.',
+    s_read_t: 'Serwer otwiera plik i czyta całość', s_read_k: 'Serwer czyta każdy wiersz, nie tylko te potrzebne do odpowiedzi.',
+    s_read_d: 'Żeby model mógł odpowiedzieć, serwer zamienia plik na zwykły tekst i odczytuje wszystko: {units}. Czerwone pola to dane, które nie powinny opuszczać firmy. Dla serwera to po prostu tekst.',
+    s_prompt_t: 'Plik staje się częścią promptu', s_prompt_k: 'Prompt = instrukcja dostawcy + cały plik + pytanie.',
+    s_prompt_d: 'Model nie dostaje pliku jako załącznika. Dostaje jego pełną treść jako tekst, doklejoną do pytania. Im większy plik, tym więcej tokenów i tym więcej danych w jednym poleceniu.',
+    s_generate_t: 'Odpowiedź pojawia się na ekranie', s_generate_k: 'Na ekranie widać tylko odpowiedź, nie drogę danych.',
+    s_generate_d: 'Model pisze odpowiedź słowo po słowie, a serwer odsyła ją na komputer pracownika. Z jego perspektywy nic szczególnego się nie stało: zadał pytanie i dostał wynik.',
+    s_store_t: 'Dane zostają na serwerze dostawcy', s_store_k: 'Odpowiedź wróciła do firmy. Pytanie i plik zostały w USA.',
+    s_store_d: 'Rozmowa i plik zapisują się na koncie użytkownika. Na prywatnym koncie to regulamin dostawcy, a nie firma, decyduje, jak długo są przechowywane, kto może je przeczytać i czy posłużą do trenowania modeli.',
+    s_done_t: 'Co wyszło z firmy i jak zrobić to bezpieczniej', s_done_k: 'Ten sam wynik można dostać bez wynoszenia danych z firmy.',
+    s_done_d: 'Jedno pytanie wyniosło poza firmę cały plik. Są trzy bezpieczniejsze drogi: firmowa wersja czatu z umową, anonimizacja danych przed wysłaniem albo model uruchomiony lokalnie lub w chmurze w UE.',
+    nextStep: 'Następny krok', nextScenario: 'Następny przykład', mode_step: 'Krok po kroku', ctrl_mode: 'Zatrzymuj się na końcu każdego kroku',
+    heldLive: 'Koniec kroku. Przejdź dalej przyciskiem „Następny krok”.',
+  },
+  en: {
+    title: 'Public chat inside out', question: 'Where do the question and the company file go?',
+    deviceTitle: 'User screen', engineTitle: 'Behind the scenes',
+    sideLabel: 'Second view', sideHint: 'Swap panels (F)',
+    lane_device: 'Screen', lane_engine: 'Back end',
+    appName: 'AI Chat', appMeta: 'personal account · free plan',
+    greeting: 'Hi! How can I help you today?',
+    placeholder: 'Ask anything…', pickerTitle: 'Company drive › Sales',
+    scenarioLabel: 'Example', stepsLabel: 'Demo steps',
+    stepOf: 'Step {i} of {n}',
+    ctrl_prev: 'Previous step', ctrl_play: 'Play / pause', ctrl_next: 'Next step', ctrl_restart: 'Restart', ctrl_speed: 'Speed',
+    dev_idle: 'ready', dev_type: 'typing', dev_attach: 'attaching', dev_send: 'sending', dev_wait: 'waiting', dev_answer: 'answering', dev_done: 'done',
+    eng_idle: 'idle', eng_send: 'start', eng_route: 'uploading', eng_read: 'reading file', eng_prompt: 'prompt', eng_generate: 'generating', eng_store: 'storing', eng_risks: 'risks', eng_done: 'finished',
+    think_send: 'Sending…', think_route: 'Uploading the file…', think_read: 'Reading the file…', think_prompt: 'Analysing the data…',
+    pipe_laptop: 'Company computer', pipe_net: 'Internet', pipe_server: 'Server in the USA', pipe_prompt: 'Prompt', pipe_llm: 'AI model', pipe_store: 'Stored by provider',
+    v_route: 'Data route: from the company to the provider', v_route_go: 'The question and the file on their way to the USA', v_read: 'The server reads the file {file}', v_prompt: 'Building the prompt', v_generate: 'Generating the answer', v_store: 'What stays on the provider\'s server', v_risks: 'The risks in this example', v_summary: 'What left the company',
+    zoneHome: 'Your company', zoneHomeTag: 'Poland · EU', zoneHomeCap: 'Employee\'s computer',
+    zoneAway: 'Chat provider', zoneAwayTag: 'USA', zoneAwayCap: 'Data centre',
+    laneNet: 'Internet', laneEnc: 'encrypted connection', euBorder: 'EU border', ocean: 'Atlantic Ocean',
+    pktQ: 'Question', pktQMeta: 'message text',
+    tag_pii: 'personal data', tag_secret: 'trade secret', tag_safe: 'no personal data',
+    unit_rows: 'rows', unit_pages: 'pages',
+    routeNote: 'Every message takes the same route: company computer, internet, the provider\'s server in the USA.',
+    routeNoteDone: 'The question and the file are now on a server in the USA. Encryption protected them only on the way: the provider sees the full content.',
+    readCapTail: 'read from the file', hot_pii: 'fields with personal data', hot_secret: 'pages covered by the confidentiality clause',
+    legendHot: 'Red fields: data that should not leave the company. The marking belongs to this demo, the server does not single them out.',
+    legendSafe: 'No red fields: this file holds no personal data.',
+    promptTitle: 'Prompt for the model', pInstr: 'Provider instruction', pFile: 'File content', pQ: 'Question',
+    instr: 'You are a helpful assistant. Answer in the user\'s language and use the attached files.',
+    fileAll: '… and so on: the whole file, {units}',
+    tokCount: '≈ tokens in the prompt',
+    promptNote: 'The model does not get the file as an attachment. It gets all of its content as text.',
+    llmName: 'Language model', llmSub: 'token by token', outLabel: 'Answer (stream)',
+    vaultTitle: 'Provider\'s server', vQ: 'Question', vQMeta: 'message text', vA: 'Answer', vAMeta: 'model text',
+    k_history_t: 'Chat history', k_history_c: 'until deleted', k_history_d: 'The question, the answer and the file stay in the account until the user deletes them.',
+    k_copies_t: 'Copies after deletion', k_copies_c: 'e.g. 30 days', k_copies_d: 'After a chat is deleted, the provider usually keeps copies for some time.',
+    k_review_t: 'Staff access', k_review_c: 'selected chats', k_review_d: 'Some chats may be read by people, for example in abuse checks or quality reviews.',
+    k_training_t: 'Model training', k_training_c: 'depends on settings', k_training_d: 'On free and personal plans, chats may be used to train future models.',
+    rk_on: 'applies to this example', rk_less: 'smaller in this example', rk_off: 'does not apply to this example',
+    r_transfer_t: 'Personal data outside the EU', r_transfer_d: 'Personal data reaches the USA, where different law applies and local authorities may get access.',
+    r_nodpa_t: 'No contract with the provider', r_nodpa_d: 'On a personal account the company has no data processing agreement, which GDPR requires.',
+    r_secret_t: 'Trade secrets disclosed', r_secret_d: 'Customer lists, prices and contracts go to a third party. Contract penalties may follow.',
+    r_retention_t: 'No control over copies', r_retention_d: 'The company does not know how long the provider keeps the data and cannot delete it itself.',
+    r_training_t: 'Model training', r_training_d: 'The chat content may be used to train models, depending on the account settings.',
+    r_review_t: 'Outsiders can read it', r_review_d: 'Chats may be read by the provider\'s staff and its subcontractors.',
+    r_account_t: 'An account out of reach', r_account_d: 'A weak password or an employee leaving: chats with company data stay in their account.',
+    r_trace_t: 'No trace in the company', r_trace_d: 'Nobody in the company knows what was sent, so a breach can be neither reported nor fixed.',
+    r_answer_t: 'A wrong answer', r_answer_d: 'The model can get numbers wrong. Check the result before using it.',
+    s_risks_t: 'The list of risks', s_risks_k: 'In this example {riskOn} of {riskAll} risks apply in full.',
+    s_risks_d: 'Red risks apply to this example in full, grey ones are smaller, green ones do not occur. Most share one source: the data sits on someone else\'s server, under rules the company did not set.',
+    stat_files: 'file sent to a server in the USA', statUnitsTail: 'read in full', stat_dpa: 'contracts between the company and the chat provider',
+    saferTitle: 'Safer routes', optUsed: 'used in this example',
+    opt_biz_t: 'Business version of the chat', opt_biz_d: 'A data processing agreement and chats kept out of model training, with EU servers at some providers. Business plans of ChatGPT, Claude, Gemini, Copilot.',
+    opt_anon_t: 'Anonymise before sending', opt_anon_d: 'Remove names, addresses and partner names. Keep only what the question needs.',
+    opt_local_t: 'Local model or an EU cloud', opt_local_d: 'The data does not leave the company or the EU. For example Bielik or Llama on your own server.',
+    s_idle_t: 'An employee opens a public chat', s_idle_k: 'A server in the USA sits behind the chat.',
+    s_idle_d: 'A public AI chat such as ChatGPT, Gemini or Claude, opened on a personal account. On screen it looks like any messenger. The largest providers are American companies and that is where they usually process the data.',
+    s_type_t: 'Typing the question', s_type_k: '',
+    s_type_d: 'The employee types a request. Until it is sent, the text stays on their computer.',
+    s_attach_t: 'Attaching a company file', s_attach_k: 'The chat takes the whole file, not just the part you need.',
+    s_attach_d: 'The employee picks a file from the company drive. The chat takes all of it: {units}, with everything inside.',
+    s_send_t: 'Sending the question with the file', s_send_k: 'Enter: the question and the file leave the computer.',
+    s_send_d: 'The screen shows the message with its attachment and a note that the chat is working. What happens next is only visible behind the scenes.',
+    s_route_t: 'The question and the file travel to the USA', s_route_k: 'The data leaves the company and the European Union.',
+    s_route_d: 'The connection is encrypted, so nobody can read the content on the way. In most chats the file starts uploading as soon as it is attached, and the question follows when Enter is pressed.',
+    s_read_t: 'The server opens the file and reads all of it', s_read_k: 'The server reads every row, not only the ones the answer needs.',
+    s_read_d: 'For the model to answer, the server turns the file into plain text and reads everything: {units}. Red fields are data that should not leave the company. To the server it is just text.',
+    s_prompt_t: 'The file becomes part of the prompt', s_prompt_k: 'Prompt = provider instruction + whole file + question.',
+    s_prompt_d: 'The model does not get the file as an attachment. It gets its full content as text, joined to the question. The bigger the file, the more tokens and the more data in a single request.',
+    s_generate_t: 'The answer appears on screen', s_generate_k: 'The screen shows the answer, not the route the data took.',
+    s_generate_d: 'The model writes the answer word by word and the server sends it back to the employee\'s computer. From their point of view nothing special happened: they asked and got a result.',
+    s_store_t: 'The data stays on the provider\'s server', s_store_k: 'The answer came back. The question and the file stayed in the USA.',
+    s_store_d: 'The chat and the file are saved to the user\'s account. On a personal account the provider\'s terms, not the company, decide how long they are kept, who may read them and whether they are used to train models.',
+    s_done_t: 'What left the company and how to do it more safely', s_done_k: 'The same result is possible without taking data out of the company.',
+    s_done_d: 'One question took a whole file outside the company. There are three safer routes: a business version of the chat with a contract, anonymising the data before sending, or a model running locally or in an EU cloud.',
+    nextStep: 'Next step', nextScenario: 'Next example', mode_step: 'Step by step', ctrl_mode: 'Stop at the end of every step',
+    heldLive: 'End of step. Continue with "Next step".',
+  },
+};
+
+// Steps: focus = which panel is main; dur in ms (null = computed from the scenario)
+const STEPS = [
+  { id: 'idle',     focus: 'device', dur: 1800, icon: 'monitor',         view: 'route',    pipe: -1 },
+  { id: 'type',     focus: 'device', dur: null, icon: 'keyboard',        view: 'route',    pipe: -1 },
+  { id: 'attach',   focus: 'device', dur: 3800, icon: 'paperclip',       view: 'route',    pipe: -1 },
+  { id: 'send',     focus: 'device', dur: 1800, icon: 'send-horizontal', view: 'route',    pipe: 0 },
+  { id: 'route',    focus: 'engine', dur: 5600, icon: 'globe',           view: 'route',    pipe: 1 },
+  { id: 'read',     focus: 'engine', dur: 5800, icon: 'file-search',     view: 'read',     pipe: 2 },
+  { id: 'prompt',   focus: 'engine', dur: 4600, icon: 'layers',          view: 'prompt',   pipe: 3 },
+  { id: 'generate', focus: 'device', dur: null, icon: 'bot',             view: 'generate', pipe: 4 },
+  { id: 'store',    focus: 'engine', dur: 5600, icon: 'archive',         view: 'store',    pipe: 5 },
+  { id: 'risks',    focus: 'engine', dur: 5600, icon: 'triangle-alert',  view: 'risks',    pipe: 6 },
+  { id: 'done',     focus: 'engine', dur: 4200, icon: 'shield-check',    view: 'summary',  pipe: 6 },
+];
+const I = Object.fromEntries(STEPS.map((s, i) => [s.id, i]));
+const PIPE = [
+  { id: 'laptop', icon: 'laptop' }, { id: 'net', icon: 'globe' }, { id: 'server', icon: 'server' },
+  { id: 'prompt', icon: 'layers' }, { id: 'llm', icon: 'bot' }, { id: 'store', icon: 'archive' },
+];
+// Other files in the picker; the scenario file goes between them
+const PICKER_OTHERS = [
+  { name: 'cennik_2026.pdf', icon: 'file-text', size: '240 kB' },
+  { name: 'prezentacja_oferty.pptx', icon: 'presentation', size: '3 MB' },
+];
+// What the provider keeps (cards in the "store" view) and the safer routes (summary)
+const KEEP = [
+  { id: 'history', icon: 'history' }, { id: 'copies', icon: 'copy' }, { id: 'review', icon: 'eye' }, { id: 'training', icon: 'graduation-cap' },
+];
+// Every risk of sending a company file to a public chat. A scenario lowers some of them in riskLevels:
+// 'on' = applies in full (default), 'less' = smaller, 'off' = does not apply
+const RISKS = ['transfer', 'nodpa', 'secret', 'retention', 'training', 'review', 'account', 'trace', 'answer'];
+const RISK_ICON = { on: 'triangle-alert', less: 'minus', off: 'check' };
+const OPTIONS = [
+  { id: 'biz', icon: 'briefcase' }, { id: 'anon', icon: 'eye-off' }, { id: 'local', icon: 'hard-drive' },
+];
+
+// risk: 'pii' (personal data) | 'secret' (confidential contract) | null (nothing sensitive in the file)
+// cols[].hot marks a column whose cells should not leave the company; hotN = how many such fields / pages the whole file has
+const SCENARIOS = [
+  {
+    label: { pl: 'Lista klientów', en: 'Customer list' },
+    q: { pl: 'Którzy klienci kupili u nas najmniej? Przygotuj dla nich maila z ofertą.', en: 'Which customers bought the least from us? Draft an offer email for them.' },
+    file: { name: 'klienci_2026.xlsx', icon: 'file-spreadsheet', size: 86, units: 1240, unit: 'rows' },
+    risk: 'pii', lowest3: true, hotN: 2480, tokFile: 22300,
+    cols: [
+      { pl: 'Klient', en: 'Customer', w: '1.25fr', hot: true }, { pl: 'E-mail', en: 'Email', w: '1.7fr', hot: true },
+      { pl: 'Miasto', en: 'City', w: '.85fr' }, { pl: 'Zakupy 2026 (zł)', en: 'Purchases 2026 (PLN)', w: '1.05fr' },
+    ],
+    rows: [
+      ['Anna Nowak', 'a.nowak@example.com', 'Kraków', { pl: '4200', en: '4,200' }],
+      ['Tomasz Lewandowski', 't.lewandowski@example.com', 'Poznań', { pl: '38 900', en: '38,900' }],
+      ['Piotr Zieliński', 'p.zielinski@example.com', 'Gdynia', { pl: '5100', en: '5,100' }],
+      ['Katarzyna Dąbrowska', 'k.dabrowska@example.com', 'Wrocław', { pl: '27 450', en: '27,450' }],
+      ['Marta Wójcik', 'm.wojcik@example.com', 'Lublin', { pl: '6300', en: '6,300' }],
+      ['Jan Kamiński', 'j.kaminski@example.com', 'Łódź', { pl: '61 200', en: '61,200' }],
+    ],
+    more: { pl: '… i jeszcze 1234 wiersze', en: '… and 1,234 more rows' },
+    answer: {
+      pl: 'Najmniej kupili u Was w 2026 roku: Anna Nowak z Krakowa (4200 zł), Piotr Zieliński z Gdyni (5100 zł) i Marta Wójcik z Lublina (6300 zł). Propozycja maila: „Dzień dobry, Pani Anno! Dziękujemy za dotychczasowe zakupy. Przygotowaliśmy dla Pani rabat 10% na kolejne zamówienie.” Mogę od razu przygotować wersje dla pozostałych osób.',
+      en: 'Your lowest buyers in 2026 are Anna Nowak from Kraków (PLN 4,200), Piotr Zieliński from Gdynia (PLN 5,100) and Marta Wójcik from Lublin (PLN 6,300). Suggested email: "Dear Anna, thank you for your orders so far. We have prepared a 10% discount on your next order." I can draft versions for the other two right away.',
+    },
+    readNote: { pl: 'Pytanie dotyczyło kilku klientów, ale serwer przeczytał dane wszystkich 1240.', en: 'The question was about a few customers, but the server read the data of all 1,240.' },
+    storeNote: { pl: 'Na prywatnym koncie firma nie ma z dostawcą żadnej umowy. Dane 1240 klientów są poza jej kontrolą.', en: 'On a personal account the company has no contract with the provider. The data of 1,240 customers is out of its control.' },
+  },
+  {
+    label: { pl: 'Umowa', en: 'Contract' },
+    q: { pl: 'Streść tę umowę i wypisz wszystkie kary umowne.', en: 'Summarise this contract and list all the penalty clauses.' },
+    file: { name: 'umowa_dostawy.pdf', icon: 'file-text', size: 410, units: 12, unit: 'pages' },
+    risk: 'secret', hotN: 12, tokFile: 9600,
+    cols: [{ pl: 'Paragraf', en: 'Section', w: '150px' }, { pl: 'Treść', en: 'Content', w: '1fr', hot: true }],
+    rows: [
+      [{ pl: '§1 Strony', en: '§1 Parties' }, { pl: 'Hurtownia Przykładowa sp. z o.o. oraz Demo Transport S.A.', en: 'Hurtownia Przykładowa sp. z o.o. and Demo Transport S.A.' }],
+      [{ pl: '§3 Wynagrodzenie', en: '§3 Price' }, { pl: '184 000 zł netto miesięcznie, rabat 12%', en: 'PLN 184,000 net per month, 12% discount' }],
+      [{ pl: '§5 Płatność', en: '§5 Payment' }, { pl: 'Termin płatności 45 dni od daty faktury', en: 'Payment due 45 days from the invoice date' }],
+      [{ pl: '§8 Kary umowne', en: '§8 Penalties' }, { pl: '0,5% wartości zamówienia za każdy dzień opóźnienia', en: '0.5% of the order value for each day of delay' }],
+      [{ pl: '§11 Poufność', en: '§11 Confidentiality' }, { pl: 'Zakaz ujawniania umowy osobom trzecim, kara 50 000 zł', en: 'No disclosure to third parties, penalty PLN 50,000' }],
+      [{ pl: '§14 Podpisy', en: '§14 Signatures' }, { pl: 'Jan Kamiński, prezes zarządu; Ewa Sikora, dyrektor handlowy', en: 'Jan Kamiński, CEO; Ewa Sikora, sales director' }],
+    ],
+    more: { pl: '… i pozostałe paragrafy, razem 12 stron', en: '… and the remaining sections, 12 pages in total' },
+    answer: {
+      pl: 'Umowa dotyczy stałych dostaw przez 24 miesiące za 184 000 zł netto miesięcznie, z rabatem 12% i terminem płatności 45 dni. Kary umowne: 0,5% wartości zamówienia za każdy dzień opóźnienia dostawy (§8) oraz 50 000 zł za ujawnienie treści umowy osobom trzecim (§11).',
+      en: 'The contract covers regular deliveries for 24 months at PLN 184,000 net per month, with a 12% discount and payment due in 45 days. Penalties: 0.5% of the order value for each day of late delivery (§8) and PLN 50,000 for disclosing the contract to third parties (§11).',
+    },
+    readNote: { pl: 'Żeby streścić umowę, serwer przeczytał ją całą, razem z cenami, karami i podpisami.', en: 'To summarise the contract the server read all of it, including prices, penalties and signatures.' },
+    storeNote: { pl: 'Umowa zakazuje pokazywania jej osobom trzecim. Dostawca czatu jest właśnie osobą trzecią.', en: 'The contract forbids showing it to third parties. The chat provider is exactly such a third party.' },
+    steps: {
+      attach: { d: { pl: 'Pracownik wybiera umowę z dostawcą: 12 stron z cenami, rabatami, karami umownymi i klauzulą poufności.', en: 'The employee picks a supplier contract: 12 pages with prices, discounts, penalties and a confidentiality clause.' } },
+      read: {
+        k: { pl: 'Serwer czyta całą umowę, razem z klauzulą poufności.', en: 'The server reads the whole contract, confidentiality clause included.' },
+        d: { pl: 'Serwer zamienia plik PDF na tekst i odczytuje wszystkie 12 stron. Są w nich ceny, rabaty, kary umowne i paragraf, który zakazuje pokazywania umowy komukolwiek spoza obu firm.', en: 'The server turns the PDF into text and reads all 12 pages. They hold prices, discounts, penalties and a section that forbids showing the contract to anyone outside the two companies.' },
+      },
+      store: {
+        k: { pl: 'Umowa zakazuje ujawniania. Właśnie została ujawniona.', en: 'The contract forbids disclosure. It has just been disclosed.' },
+        d: { pl: 'Rozmowa i plik zapisują się na koncie użytkownika. Dostawca czatu jest dla stron umowy osobą trzecią, więc samo wysłanie pliku może naruszać klauzulę poufności.', en: 'The chat and the file are saved to the user\'s account. To the parties of the contract the chat provider is a third party, so sending the file may already breach the confidentiality clause.' },
+      },
+    },
+  },
+  {
+    // The same task as the first example, but the file was anonymised first: the route does not change, the cargo does
+    label: { pl: 'Po anonimizacji', en: 'Anonymised' },
+    q: { pl: 'Którzy klienci kupili u nas najmniej? Przygotuj dla nich maila z ofertą.', en: 'Which customers bought the least from us? Draft an offer email for them.' },
+    file: { name: 'klienci_anonim.xlsx', icon: 'file-spreadsheet', size: 61, units: 1240, unit: 'rows' },
+    risk: null, lowest3: true, hotN: 0, tokFile: 17400,
+    riskLevels: { transfer: 'off', nodpa: 'off', secret: 'less', retention: 'less', training: 'less', review: 'less', account: 'less' },
+    cols: [
+      { pl: 'Kod klienta', en: 'Customer code', w: '1fr' }, { pl: 'Branża', en: 'Trade', w: '1.3fr' },
+      { pl: 'Województwo', en: 'Region', w: '1.2fr' }, { pl: 'Zakupy 2026 (zł)', en: 'Purchases 2026 (PLN)', w: '1.1fr' },
+    ],
+    rows: [
+      ['K-0412', { pl: 'sklep spożywczy', en: 'grocery shop' }, 'małopolskie', { pl: '4200', en: '4,200' }],
+      ['K-0087', { pl: 'restauracja', en: 'restaurant' }, 'wielkopolskie', { pl: '38 900', en: '38,900' }],
+      ['K-0933', { pl: 'sklep spożywczy', en: 'grocery shop' }, 'pomorskie', { pl: '5100', en: '5,100' }],
+      ['K-0256', { pl: 'hurtownia', en: 'wholesaler' }, 'dolnośląskie', { pl: '27 450', en: '27,450' }],
+      ['K-0671', { pl: 'kawiarnia', en: 'café' }, 'lubelskie', { pl: '6300', en: '6,300' }],
+      ['K-0108', { pl: 'hotel', en: 'hotel' }, 'łódzkie', { pl: '61 200', en: '61,200' }],
+    ],
+    more: { pl: '… i jeszcze 1234 wiersze', en: '… and 1,234 more rows' },
+    answer: {
+      pl: 'Najmniej kupili klienci K-0412 (4200 zł), K-0933 (5100 zł) i K-0671 (6300 zł): dwa sklepy spożywcze i kawiarnia. Propozycja maila: „Dzień dobry! Dziękujemy za dotychczasowe zakupy. Przygotowaliśmy dla Państwa rabat 10% na kolejne zamówienie.” Imiona i adresy dopasujesz w firmowym systemie po kodach klientów.',
+      en: 'The lowest buyers are customers K-0412 (PLN 4,200), K-0933 (PLN 5,100) and K-0671 (PLN 6,300): two grocery shops and a café. Suggested email: "Hello! Thank you for your orders so far. We have prepared a 10% discount on your next order." You can match names and addresses in the company system by customer code.',
+    },
+    readNote: { pl: 'Serwer przeczytał cały plik, ale są w nim tylko kody klientów. Klucz do nazwisk został w firmie.', en: 'The server read the whole file, but it holds only customer codes. The key to the names stayed in the company.' },
+    storeNote: { pl: 'Te same kopie zostają u dostawcy, ale nie wskazują żadnej osoby. Kwoty sprzedaży to nadal dane firmy: sprawdź, czy wolno je wysyłać.', en: 'The same copies stay with the provider, but they point to no person. Sales figures are still company data: check whether you may send them.' },
+    steps: {
+      attach: {
+        k: { pl: 'Ten plik został wcześniej zanonimizowany.', en: 'This file was anonymised beforehand.' },
+        d: { pl: 'Przed wysłaniem pracownik usunął z pliku nazwiska i adresy e-mail. Zostały kody klientów, branża, województwo i kwoty zakupów.', en: 'Before sending, the employee removed names and email addresses from the file. Customer codes, trade, region and purchase amounts remain.' },
+      },
+      read: {
+        k: { pl: 'Serwer czyta wszystko, ale nie znajdzie tu żadnej osoby.', en: 'The server reads everything, but finds no person here.' },
+        d: { pl: 'Serwer zamienia plik na tekst i odczytuje każdy wiersz. Tym razem nie ma w nim nazwisk ani adresów, tylko kody klientów, których dostawca nie potrafi z nikim powiązać.', en: 'The server turns the file into text and reads every row. This time it holds no names or addresses, only customer codes that the provider cannot link to anyone.' },
+      },
+      store: {
+        k: { pl: 'Dane też zostają w USA, ale nikogo nie identyfikują.', en: 'The data stays in the USA too, but identifies no one.' },
+        d: { pl: 'Rozmowa i plik zapisują się u dostawcy tak samo jak wcześniej. Różnica: nawet jeśli ktoś je przeczyta albo trafią do treningu modeli, nie da się ich przypisać do żadnej osoby.', en: 'The chat and the file are saved by the provider just as before. The difference: even if someone reads them or they end up in model training, they cannot be tied to any person.' },
+      },
+      risks: {
+        d: { pl: 'Anonimizacja zdjęła ryzyka związane z danymi osobowymi i zmniejszyła pozostałe. Dwa zostały w pełni: firma nadal nie wie, co wysłano, a odpowiedź nadal trzeba sprawdzić.', en: 'Anonymising removed the risks tied to personal data and reduced the others. Two remain in full: the company still does not know what was sent, and the answer still has to be checked.' },
+      },
+      done: {
+        t: { pl: 'Ta sama droga, inne dane', en: 'Same route, different data' },
+        k: { pl: 'Trasa się nie zmieniła. Zmieniło się to, co nią pojechało.', en: 'The route did not change. What travelled along it did.' },
+        d: { pl: 'Pytanie i plik znów trafiły na serwer w USA, ale bez danych osobowych. Klucz łączący kody z nazwiskami został w firmie, więc pracownik sam dopasuje odbiorców maila.', en: 'The question and the file again reached a server in the USA, but without personal data. The key linking codes to names stayed in the company, so the employee matches the recipients on their own.' },
+      },
+    },
+  },
+];
+
+
+// ─── State ───
+const state = {
+  lang: 'pl',
+  scenario: 0,
+  step: 0,
+  t: 0,               // ms into the current step
+  playing: true,
+  stepMode: true,     // stop at the end of every step and wait for "Next step"
+  wasHeld: false,
+  speed: 0,           // index into SPEEDS
+  manualFocus: null,  // overrides the step focus until the step changes
+  last: 0,
+  layoutKey: '',
+  sc: null,           // derived scenario data (buildScenario)
+  dom: {},            // last-rendered values, to skip redundant DOM writes
+};
+
+// ─── DOM refs ───
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), slotMain = $('slotMain'), slotSide = $('slotSide');
+const pDevice = $('pDevice'), pEngine = $('pEngine');
+const els = {
+  sideName: $('sideName'), swapBtn: $('swapBtn'),
+  nIcons: $('nIcons'), nTitle: $('nTitle'), nCount: $('nCount'), nDesc: $('nDesc'), nLane: $('nLane'), nKey: $('nKey'), nKeyBox: $('nKeyBox'), lanes: $('lanes'), scSeg: $('scSeg'),
+  sideBadge: $('sideBadge'), sideCard: document.querySelector('.sidecard'), narr: document.querySelector('.narr'),
+  bPrev: $('bPrev'), bPlay: $('bPlay'), bNext: $('bNext'), bRestart: $('bRestart'), bSpeed: $('bSpeed'), speedTxt: $('speedTxt'),
+  bMode: $('bMode'), modeTxt: $('modeTxt'), nextTxt: $('nextTxt'),
+  dStatus: $('dStatus'), eStatus: $('eStatus'),
+  mUser: $('mUser'), mThink: $('mThink'), thinkTxt: $('thinkTxt'), mAns: $('mAns'), ansTxt: $('ansTxt'),
+  field: $('field'), fieldTxt: $('fieldTxt'), fieldPh: $('fieldPh'), caret: $('caret'), sendBtn: $('sendBtn'),
+  clipBtn: $('clipBtn'), attachRow: $('attachRow'), picker: $('picker'), pickerRows: $('pickerRows'),
+  pipe: $('pipe'), routeLabel: $('routeLabel'), pktQ: $('pktQ'), pktF: $('pktF'), zoneAway: $('zoneAway'), routeNote: $('routeNote'),
+  readLabel: $('readLabel'), ftable: $('ftable'), readNum: $('readNum'), readCap: $('readCap'), hotStat: $('hotStat'), hotNum: $('hotNum'), hotCap: $('hotCap'),
+  legendSw: $('legendSw'), legendTxt: $('legendTxt'), readNote: $('readNote'),
+  pbI: $('pbI'), pbITxt: $('pbITxt'), pbF: $('pbF'), pbFLabel: $('pbFLabel'), pbFTxt: $('pbFTxt'), pbQ: $('pbQ'), pbQTxt: $('pbQTxt'), tokNum: $('tokNum'), promptNote: $('promptNote'),
+  stream: $('stream'), vault: $('vault'), keep4: $('keep4'), storeNote: $('storeNote'), risks: $('risks'), riskLegend: $('riskLegend'), stats4: $('stats4'), optList: $('optList'),
+  live: $('live'), langSeg: $('langSeg'),
+};
+const views = [...document.querySelectorAll('.view')];
+let pipeEls = { nodes: [], conns: [] };
+let rowEls = [];    // table rows of the "read" view, the footer row last
+let pickRow = null; // the scenario file in the picker
+
+// ─── Helpers ───
+const t = (key, vars) => {
+  let s = (T[state.lang] && T[state.lang][key]) ?? T.pl[key] ?? key;
+  if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
+  return s;
+};
+const L = (obj) => obj[state.lang] ?? obj.pl;
+const LC = (cell) => typeof cell === 'string' ? cell : L(cell);   // table cell: plain or per-language
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const rnd = (seed, i) => (hash(seed + ':' + i) % 10000) / 10000;
+const icon = (name, cls = 'ic') => `<i data-lucide="${name}" class="${cls}"></i>`;
+function setText(el, s) { if (el.textContent !== s) el.textContent = s; }
+function setHTML(el, key, html) { if (state.dom[key] !== html) { state.dom[key] = html; el.innerHTML = html; } }
+function setHidden(el, hidden) { if (el.hidden !== hidden) el.hidden = hidden; }
+function setStyle(el, prop, val) { if (el.style[prop] !== val) el.style[prop] = val; }
+function setData(el, key, val) { if (el.dataset[key] !== String(val)) el.dataset[key] = val; }
+function setClass(el, cls) { if (el.className !== cls) el.className = cls; }
+function reveal(el, on) { el.classList.toggle('hide', !on); }
+// Polish groups digits from five digits up (1240, 22 300); English uses commas from four
+function fmt(n) {
+  const s = String(Math.round(n));
+  if (state.lang === 'en') return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : s;
+}
+const words = (text) => text.split(/\s+/).filter(Boolean);
+const wordsHTML = (ws) => ws.map(esc).join(' ');
+function stepDur(i = state.step) { const s = STEPS[i]; return s.dur ?? (s.id === 'type' ? state.sc.typeDur : state.sc.answerDur); }
+function currentFocus() { return state.manualFocus || STEPS[state.step].focus; }
+const isHeld = () => state.stepMode && state.t >= stepDur();
+const fillVars = (s) => s.replace('{units}', state.sc.unitsTxt).replace('{file}', state.sc.S.file.name).replace('{riskOn}', state.sc.riskOn).replace('{riskAll}', RISKS.length);
+const riskLevel = (S, id) => (S.riskLevels && S.riskLevels[id]) || 'on';
+// Step narration: a scenario may override the title / key idea / description of a step
+function stepText(id, part) {
+  const o = state.sc.S.steps && state.sc.S.steps[id] && state.sc.S.steps[id][part];
+  return fillVars(o ? L(o) : t('s_' + id + '_' + part));
+}
+const fileChip = (S, meta) => `<span class="fchip" data-file="${esc(S.file.name)}"><span class="badge tone-stone">${icon(S.file.icon)}</span><span class="ft2"><span class="fn">${esc(S.file.name)}</span><span class="fm">${esc(meta)}</span></span></span>`;
+const riskTone = (S) => S.risk ? 'tone-red' : 'tone-green';
+
+// Derived per scenario + language: everything the renderers read
+function buildScenario() {
+  const S = SCENARIOS[state.scenario];
+  const q = L(S.q), ans = L(S.answer);
+  const times = []; let acc = 250;
+  for (let i = 0; i < q.length; i++) { acc += 62 + rnd(q, i) * 70 + (q[i - 1] === ' ' ? 90 : 0); times.push(acc); }
+  const ansWords = words(ans);
+  const unitsTxt = `${fmt(S.file.units)} ${t('unit_' + S.file.unit)}`;
+  const tok = { i: Math.round(t('instr').length / 4), f: S.tokFile, q: Math.round(q.length / 4) };
+  state.sc = { S, safe: !S.risk, q, ans, times, typeDur: acc + 500, ansWords, answerDur: ansWords.length * 150 + 1600,
+    unitsTxt, fileMeta: `${unitsTxt} · ${S.file.size} kB`, hotCols: S.cols.filter((c) => c.hot).length, tok, tokAll: tok.i + tok.f + tok.q, riskOn: RISKS.filter((id) => riskLevel(S, id) === 'on').length };
+  state.dom = {};
+}
+
+// ─── Render ───
+function buildStatic() {
+  // pipeline
+  els.pipe.innerHTML = PIPE.map((n, i) => (i ? '<span class="conn" data-state="pending"></span>' : '') +
+    `<div class="node" data-state="pending" data-node="${n.id}"><span class="badge">${icon(n.icon)}</span><span class="lbl" data-i18n="pipe_${n.id}"></span></div>`).join('');
+  pipeEls = { nodes: [...els.pipe.querySelectorAll('.node')], conns: [...els.pipe.querySelectorAll('.conn')] };
+  // narration icons + step pills
+  els.nIcons.innerHTML = STEPS.map((s) => `<span data-for="${s.id}">${icon(s.icon)}</span>`).join('');
+  els.lanes.innerHTML = ['device', 'engine'].map((lane) => `<div class="lane-l lane-${lane}"><span class="ldot"></span><span data-i18n="lane_${lane}"></span></div>` +
+    STEPS.map((s, i) => s.focus === lane ? `<button type="button" class="cell lane-${lane}" data-step="${i}"><span></span></button>` : '<span class="gap"></span>').join('')).join('');
+  pDevice.classList.add('lane-device'); pEngine.classList.add('lane-engine');
+  els.lanes.style.setProperty('--steps', STEPS.length);
+  els.scSeg.innerHTML = SCENARIOS.map((_, i) => `<button type="button" data-sc="${i}"></button>`).join('');
+  lucide.createIcons();
+}
+
+function buildScenarioDOM() {
+  const sc = state.sc, S = sc.S, tone = riskTone(S);
+  // device: picker, attachment chip, the sent message
+  const files = [PICKER_OTHERS[0], { name: S.file.name, icon: S.file.icon, size: S.file.size + ' kB', pick: true }, PICKER_OTHERS[1]];
+  els.pickerRows.innerHTML = files.map((f) => `<div class="prow" data-state="idle"${f.pick ? ' data-pick="1"' : ''}>${icon(f.icon)}<span>${esc(f.name)}</span><span class="sz">${esc(f.size)}</span></div>`).join('');
+  pickRow = els.pickerRows.querySelector('[data-pick]');
+  els.attachRow.innerHTML = fileChip(S, sc.fileMeta);
+  els.mUser.innerHTML = fileChip(S, sc.fileMeta) + `<div class="q">${esc(sc.q)}</div>`;
+  // route: the file packet
+  els.pktF.innerHTML = `<span class="badge tone-stone">${icon(S.file.icon)}</span><span class="pk-t"><span class="pk-n">${esc(S.file.name)}</span><span class="pk-m">${esc(sc.fileMeta)}</span></span>` +
+    `<span class="pk-lock">${icon('lock')}</span><span class="pk-tag ${tone}">${esc(t('tag_' + (S.risk || 'safe')))}</span>`;
+  // read: the file as a table
+  setText(els.readLabel, fillVars(t('v_read')));
+  els.ftable.style.setProperty('--cols', S.cols.map((c) => c.w).join(' '));
+  els.ftable.innerHTML = `<div class="frow fh">${S.cols.map((c) => `<span>${esc(L(c))}</span>`).join('')}</div>` +
+    S.rows.map((r) => `<div class="frow" data-row data-state="idle">${r.map((c, j) => `<span class="fc" data-hot="${S.cols[j].hot ? 1 : 0}">${esc(LC(c))}</span>`).join('')}</div>`).join('') +
+    `<div class="frow ff" data-row data-state="idle">${esc(L(S.more))}</div>`;
+  rowEls = [...els.ftable.querySelectorAll('[data-row]')];
+  setText(els.readCap, `${t('unit_' + S.file.unit)} ${t('readCapTail')}`);
+  setClass(els.hotStat, `statk edu-block ${tone}`);
+  setText(els.hotCap, t('hot_' + (S.risk || 'pii')));
+  setClass(els.legendSw, `sw ${tone}`);
+  setText(els.legendTxt, t(S.risk ? 'legendHot' : 'legendSafe'));
+  setText(els.readNote, L(S.readNote));
+  setClass(els.readNote, `callout edu-block reveal ${tone}`);
+  // prompt
+  els.pbITxt.textContent = t('instr');
+  setClass(els.pbF, `pb edu-block reveal ${S.risk ? 'tone-red' : 'tone-blue'}`);
+  setText(els.pbFLabel, `${t('pFile')} ${S.file.name}`);
+  els.pbFTxt.innerHTML = S.rows.slice(0, 3).map((r) => `<div class="ln">${esc(r.map(LC).join(' | '))}</div>`).join('') + `<div class="ln">${esc(fillVars(t('fileAll')))}</div>`;
+  els.pbQTxt.textContent = sc.q;
+  // store: what sits on the provider's server
+  const vtile = (ic, name, meta, tag) => `<div class="vtile reveal hide"><span class="badge tone-stone">${icon(ic)}</span><span class="pk-t"><span class="pk-n">${esc(name)}</span><span class="pk-m">${esc(meta)}</span></span>${tag}</div>`;
+  els.vault.innerHTML = vtile(S.file.icon, S.file.name, sc.fileMeta, '') + vtile('message-square', t('vQ'), t('vQMeta'), '') + vtile('bot', t('vA'), t('vAMeta'), '');
+  els.keep4.innerHTML = KEEP.map((k) => `<article class="kcard reveal hide" data-keep="${k.id}"><div class="hd"><span class="badge tone-ink">${icon(k.icon)}</span><span class="kt">${esc(t(`k_${k.id}_t`))}</span><span class="chip tone-stone">${esc(t(`k_${k.id}_c`))}</span></div><div class="bd">${esc(t(`k_${k.id}_d`))}</div></article>`).join('');
+  setText(els.storeNote, L(S.storeNote));
+  setClass(els.storeNote, `callout edu-block reveal ${tone}`);
+  // risks
+  els.risks.innerHTML = RISKS.map((id, i) => {
+    const lv = riskLevel(S, id);
+    return `<article class="rcard reveal hide" data-risk="${id}" data-state="${lv}" title="${esc(t('rk_' + lv))}"><div class="hd"><span class="rn">${i + 1}</span><span class="rt">${esc(t(`r_${id}_t`))}</span><span class="rs">${icon(RISK_ICON[lv])}</span></div><div class="bd">${esc(t(`r_${id}_d`))}</div></article>`;
+  }).join('');
+  // summary
+  const stats = [['tone-yellow', '1', t('stat_files')], ['tone-blue', fmt(S.file.units), `${t('unit_' + S.file.unit)} ${t('statUnitsTail')}`],
+    [tone, fmt(S.hotN), t('hot_' + (S.risk || 'pii'))], ['tone-ink', '0', t('stat_dpa')]];
+  els.stats4.innerHTML = stats.map(([tn, n, cap], i) => `<div class="statk ${tn} edu-block"${i === 2 ? ' data-stat="hot"' : ''}><span class="num">${esc(n)}</span><span class="cap">${esc(cap)}</span></div>`).join('');
+  els.optList.innerHTML = OPTIONS.map((o) => {
+    const used = sc.safe && o.id === 'anon';
+    return `<div class="opt reveal hide" data-opt="${o.id}" data-used="${used ? 1 : 0}"><span class="badge ${used ? 'tone-green' : 'tone-stone'}">${icon(o.icon)}</span><span class="ot">${esc(t(`opt_${o.id}_t`))}</span><span class="od">${esc(t(`opt_${o.id}_d`))}</span>${used ? `<span class="chip tone-green">${esc(t('optUsed'))}</span>` : ''}</div>`;
+  }).join('');
+  labelCells();
+  lucide.createIcons({ root: pEngine }); lucide.createIcons({ root: pDevice });
+}
+
+function labelCells() {
+  els.lanes.querySelectorAll('.cell').forEach((b) => { const i = +b.dataset.step; b.setAttribute('aria-label', `${i + 1}. ${stepText(STEPS[i].id, 't')}`); b.title = b.getAttribute('aria-label'); });
+}
+
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach((el) => setText(el, t(el.dataset.i18n)));
+  els.langSeg.querySelectorAll('button').forEach((b) => { const on = b.dataset.lang === state.lang; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  els.scSeg.setAttribute('aria-label', t('scenarioLabel'));
+  els.scSeg.querySelectorAll('button').forEach((b, i) => setText(b, `${i + 1}. ${L(SCENARIOS[i].label)}`));
+  els.lanes.setAttribute('aria-label', t('stepsLabel'));
+  labelCells();
+  els.swapBtn.setAttribute('aria-label', t('sideHint')); els.swapBtn.title = t('sideHint');
+  setText(els.modeTxt, t('mode_step'));
+  [['bPrev', 'ctrl_prev'], ['bPlay', 'ctrl_play'], ['bNext', 'ctrl_next'], ['bRestart', 'ctrl_restart'], ['bSpeed', 'ctrl_speed'], ['bMode', 'ctrl_mode']].forEach(([id, k]) => { els[id].setAttribute('aria-label', t(k)); els[id].title = t(k); });
+}
+
+function layoutPanels(force) {
+  const focus = currentFocus();
+  const sr = stage.getBoundingClientRect(), mr = slotMain.getBoundingClientRect(), ssr = slotSide.getBoundingClientRect();
+  const key = focus + '|' + [sr.width, sr.height, mr.width, mr.height, ssr.width, ssr.top - sr.top].map(Math.round).join('|');
+  if (!force && key === state.layoutKey) return;
+  state.layoutKey = key;
+  const place = (panel, r) => {
+    const s = Math.min(r.width / DESIGN_W, r.height / DESIGN_H);
+    const x = r.left - sr.left + (r.width - DESIGN_W * s) / 2, y = r.top - sr.top + (r.height - DESIGN_H * s) / 2;
+    panel.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  };
+  const main = focus === 'device' ? pDevice : pEngine, side = main === pDevice ? pEngine : pDevice;
+  place(main, mr); place(side, ssr);
+  main.classList.add('is-main'); main.classList.remove('is-side'); main.dataset.role = 'main';
+  side.classList.add('is-side'); side.classList.remove('is-main'); side.dataset.role = 'side';
+  main.removeAttribute('tabindex'); side.setAttribute('tabindex', '0');
+  side.setAttribute('aria-describedby', 'swapBtn');
+  const sideId = side.dataset.panel;
+  setText(els.sideName, t(sideId === 'device' ? 'deviceTitle' : 'engineTitle'));
+  els.sideCard.classList.toggle('lane-device', sideId === 'device'); els.sideCard.classList.toggle('lane-engine', sideId === 'engine');
+  els.sideBadge.className = 'badge nicons tone-lane';
+  [...els.sideBadge.children].forEach((x) => x.classList.toggle('cur', x.dataset.for === sideId));
+  stage.dataset.focus = focus;
+}
+
+function renderDevice(st, p) {
+  const sc = state.sc, idx = state.step;
+  const sent = idx > I.send || (idx === I.send && p >= 0.3);
+  // typed text: letters appear on their recorded keystroke times; it waits in the field until it is sent
+  let typed = '';
+  if (st.id === 'type') {
+    const tm = p * stepDur();
+    let n = 0; while (n < sc.times.length && sc.times[n] <= tm) n++;
+    typed = sc.q.slice(0, n);
+  } else if (idx > I.type && !sent) typed = sc.q;
+  setText(els.fieldTxt, typed);
+  setData(els.field, 'typed', typed.length);
+  setHidden(els.fieldPh, typed.length > 0);
+  els.field.classList.toggle('active', st.id === 'type' || (st.id === 'send' && !sent));
+  setHidden(els.caret, sent);
+  els.sendBtn.classList.toggle('ready', typed.length > 0);
+  els.sendBtn.classList.toggle('press', st.id === 'send' && p > 0.08 && p < 0.22);
+  // attachment: paperclip, file picker, then the chip above the field
+  const attaching = st.id === 'attach';
+  const pickerOn = attaching && p >= 0.2 && p < 0.72;
+  const attached = !sent && (idx > I.attach || (attaching && p >= 0.72));
+  els.clipBtn.classList.toggle('press', attaching && p > 0.08 && p < 0.2);
+  reveal(els.picker, pickerOn);
+  setData(els.picker, 'open', pickerOn);
+  setData(pickRow, 'state', attaching && p >= 0.45 ? 'pick' : 'idle');
+  setHidden(els.attachRow, !attached);
+  // messages
+  setHidden(els.mUser, !sent);
+  const thinking = sent && idx < I.generate && !(idx === I.send && p < 0.55);
+  setHidden(els.mThink, !thinking);
+  if (thinking) setText(els.thinkTxt, t('think_' + st.id));
+  const showAns = idx >= I.generate;
+  setHidden(els.mAns, !showAns);
+  if (showAns) {
+    const n = st.id === 'generate' ? Math.floor(seg(p, 0.04, 0.94) * sc.ansWords.length) : sc.ansWords.length;
+    setHTML(els.ansTxt, 'ans', wordsHTML(sc.ansWords.slice(0, n)) + (n < sc.ansWords.length ? '<span class="caret"></span>' : ''));
+    setData(els.mAns, 'words', n);
+  }
+  // status chip
+  const dKey = { idle: 'dev_idle', type: 'dev_type', attach: 'dev_attach', send: 'dev_send', generate: 'dev_answer', store: 'dev_done', risks: 'dev_done', done: 'dev_done' }[st.id] || 'dev_wait';
+  setText(els.dStatus, t(dKey));
+  setClass(els.dStatus, 'chip ' + ({ dev_type: 'tone-yellow', dev_attach: 'tone-yellow', dev_send: 'tone-yellow', dev_answer: 'tone-green', dev_done: 'tone-green' }[dKey] || 'tone-stone'));
+}
+
+// Where a packet is on the route: k = 0 at the company, 1 on the provider's server
+function placePacket(el, exists, st, k) {
+  const state2 = !exists ? 'none' : st.id === 'send' ? 'ready' : k >= 1 ? 'arrived' : st.id !== 'route' ? 'home' : k <= 0 ? 'ready' : 'transit';
+  setData(el, 'state', state2);
+  setData(el, 'k', k.toFixed(3));
+  setStyle(el, 'left', `calc(var(--pkt-pad) + ${k.toFixed(4)} * (100% - var(--zone-w)))`);
+  return state2;
+}
+
+function renderEngine(st, p) {
+  const sc = state.sc, idx = state.step;
+  // pipeline
+  const a = st.pipe;
+  pipeEls.nodes.forEach((n, i) => setData(n, 'state', a === PIPE.length || i < a ? 'done' : i === a ? 'active' : 'pending'));
+  pipeEls.conns.forEach((c, i) => setData(c, 'state', a === PIPE.length || i + 1 < a ? 'done' : i + 1 === a ? (p < 0.35 ? 'flow' : 'done') : 'pending'));
+  // status
+  const eKey = { idle: 'eng_idle', type: 'eng_idle', attach: 'eng_idle' }[st.id] || 'eng_' + st.id;
+  setText(els.eStatus, t(eKey));
+  setClass(els.eStatus, 'chip ' + (eKey === 'eng_idle' || eKey === 'eng_done' ? 'tone-stone' : 'tone-yellow'));
+  // active view
+  views.forEach((v) => v.classList.toggle('on', v.dataset.view === st.view));
+  setData(pEngine, 'view', st.view);
+
+  if (st.view === 'route') {
+    const moving = st.id === 'route', past = idx > I.route;
+    // the file starts first (most chats upload it as soon as it is attached), the question follows on Enter
+    const kF = past ? 1 : moving ? ease(seg(p, 0.08, 0.6)) : 0;
+    const kQ = past ? 1 : moving ? ease(seg(p, 0.26, 0.78)) : 0;
+    const hasQ = idx > I.type || (st.id === 'type' && p * stepDur() >= sc.times[0]);
+    const hasF = idx > I.attach || (st.id === 'attach' && p >= 0.72);
+    const sQ = placePacket(els.pktQ, hasQ, st, kQ), sF = placePacket(els.pktF, hasF, st, kF);
+    const arrived = sQ === 'arrived' && sF === 'arrived';
+    setData(els.zoneAway, 'state', arrived ? 'received' : 'waiting');
+    setText(els.routeLabel, t(moving ? 'v_route_go' : 'v_route'));
+    setText(els.routeNote, t(arrived ? 'routeNoteDone' : 'routeNote'));
+    setClass(els.routeNote, `callout edu-block ${arrived ? 'tone-blue' : 'tone-stone'}`);
+  }
+  if (st.view === 'read') {
+    // every row in turn, the footer row (the rest of the file) last
+    const k = seg(p, 0.08, 0.62), scanK = k * rowEls.length;
+    rowEls.forEach((el, i) => setData(el, 'state', k >= 1 || i < Math.floor(scanK) ? 'read' : k > 0 && i === Math.floor(scanK) ? 'scan' : 'idle'));
+    setText(els.readNum, fmt(k * sc.S.file.units));
+    setText(els.hotNum, fmt(k * sc.S.hotN));
+    reveal(els.readNote, p > 0.76);
+  }
+  if (st.view === 'prompt') {
+    const ks = [seg(p, 0.05, 0.2), seg(p, 0.28, 0.48), seg(p, 0.56, 0.7)];
+    reveal(els.pbI, ks[0] > 0); reveal(els.pbF, ks[1] > 0); reveal(els.pbQ, ks[2] > 0);
+    setText(els.tokNum, fmt(sc.tok.i * ks[0] + sc.tok.f * ks[1] + sc.tok.q * ks[2]));
+    reveal(els.promptNote, p > 0.8);
+  }
+  if (st.view === 'generate') {
+    const N = sc.ansWords.length, k = Math.min(N, Math.floor(seg(p, 0.05, 0.95) * N));
+    setHTML(els.stream, 'stream', wordsHTML(sc.ansWords.slice(0, k)) + (k < N ? '<span class="caret"></span>' : ''));
+  }
+  if (st.view === 'store') {
+    [...els.vault.children].forEach((el, i) => reveal(el, p > 0.05 + i * 0.08));
+    [...els.keep4.children].forEach((el, i) => reveal(el, p > 0.3 + i * 0.12));
+    reveal(els.storeNote, p > 0.8);
+  }
+  if (st.view === 'risks') {
+    [...els.risks.children].forEach((el, i) => reveal(el, p > 0.05 + i * 0.075));
+    reveal(els.riskLegend, p > 0.76);
+  }
+  if (st.view === 'summary') {
+    [...els.optList.children].forEach((el, i) => reveal(el, p > 0.15 + i * 0.2));
+  }
+}
+
+function renderNarration(st, p) {
+  const idx = state.step;
+  setText(els.nTitle, stepText(st.id, 't'));
+  setText(els.nDesc, stepText(st.id, 'd'));
+  setText(els.nCount, t('stepOf', { i: idx + 1, n: STEPS.length }));
+  [...els.nIcons.children].forEach((s) => s.classList.toggle('cur', s.dataset.for === st.id));
+  setClass(els.nIcons, 'badge nicons tone-lane');
+  els.narr.classList.toggle('lane-device', st.focus === 'device'); els.narr.classList.toggle('lane-engine', st.focus === 'engine');
+  setText(els.nLane, t('lane_' + st.focus));
+  const key = stepText(st.id, 'k');
+  setText(els.nKey, key);
+  setHidden(els.nKeyBox, !key);  // steps without a key idea show no callout
+  els.lanes.querySelectorAll('.cell').forEach((b) => {
+    const i = +b.dataset.step;
+    b.classList.toggle('done', i < idx); b.classList.toggle('cur', i === idx);
+    setStyle(b.firstChild, 'width', i === idx ? (p * 100).toFixed(1) + '%' : '0%');
+    if (i === idx) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  els.scSeg.querySelectorAll('button').forEach((b, i) => { const on = i === state.scenario; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  setText(els.speedTxt, SPEEDS[state.speed] + '×');
+  const held = isHeld(), running = state.playing && !held;
+  setData(stage, 'playing', running); setData(els.bPlay, 'playing', running);
+  stage.classList.toggle('paused', !running);
+  setData(stage, 'mode', state.stepMode ? 'step' : 'auto'); setData(stage, 'held', held);
+  els.bMode.setAttribute('aria-pressed', state.stepMode);
+  setData(els.bPlay, 'held', held);
+  const nextLabel = t(idx === STEPS.length - 1 ? 'nextScenario' : 'nextStep');
+  setText(els.nextTxt, nextLabel);
+  const playLabel = held ? nextLabel : t('ctrl_play');
+  if (els.bPlay.getAttribute('aria-label') !== playLabel) { els.bPlay.setAttribute('aria-label', playLabel); els.bPlay.title = playLabel; }
+}
+
+function render() {
+  const st = STEPS[state.step], p = clamp(state.t / stepDur());
+  layoutPanels(false);
+  renderDevice(st, p);
+  renderEngine(st, p);
+  renderNarration(st, p);
+  setData(stage, 'step', st.id); setData(stage, 'stepIndex', state.step); setData(stage, 'progress', p.toFixed(2));
+  setData(stage, 'scenario', state.scenario); setData(stage, 'lang', state.lang); setData(stage, 'risk', state.sc.S.risk || 'none');
+}
+
+// ─── Actions ───
+function announce() { els.live.textContent = `${t('stepOf', { i: state.step + 1, n: STEPS.length })}: ${stepText(STEPS[state.step].id, 't')}`; }
+function goStep(i) {
+  const wrap = i >= STEPS.length;
+  if (wrap) { setScenario((state.scenario + 1) % SCENARIOS.length, 0); return; }
+  state.step = clamp(i, 0, STEPS.length - 1); state.t = 0; state.manualFocus = null; state.wasHeld = false;
+  announce(); render();
+}
+function setScenario(i, step = 0) { state.scenario = i; buildScenario(); buildScenarioDOM(); state.step = step; state.t = 0; state.manualFocus = null; state.wasHeld = false; announce(); render(); }
+function setLang(l) {
+  state.lang = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* storage unavailable */ }
+  const keepT = state.t; buildScenario(); applyI18n(); buildScenarioDOM(); state.t = Math.min(keepT, stepDur() - 1); state.layoutKey = ''; render();
+}
+// A held step (finished, waiting in step-by-step mode) moves on instead of toggling pause
+function togglePlay() { if (isHeld()) { nextStep(); return; } state.playing = !state.playing; render(); }
+function nextStep() { state.playing = true; goStep(state.step + 1); }
+function toggleMode() {
+  state.stepMode = !state.stepMode;
+  try { localStorage.setItem(MODE_KEY, state.stepMode ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+  render();
+}
+function swapFocus() { state.manualFocus = currentFocus() === 'device' ? 'engine' : 'device'; render(); }
+function prevStep() { if (state.t > 700) { state.t = 0; render(); } else goStep(state.step - 1); }
+
+function tick(dt) {
+  if (!state.playing || isHeld()) return;
+  state.t += dt * SPEEDS[state.speed];
+  if (state.t < stepDur()) return;
+  if (!state.stepMode) { goStep(state.step + 1); return; }
+  state.t = stepDur();  // hold on the last frame of the step
+  if (!state.wasHeld) { state.wasHeld = true; els.live.textContent = t('heldLive'); }
+}
+function frame(now) {
+  const dt = Math.min(64, now - (state.last || now)); state.last = now;
+  tick(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+
+// ─── Probe (DOM contract checks; run with ?probe=1 or App.probe()) ───
+function probe() {
+  const results = [];
+  const ok = (name, cond) => results.push({ name, ok: !!cond });
+  const kp = Object.keys(T.pl).sort().join(), ke = Object.keys(T.en).sort().join();
+  ok('i18n key parity pl/en', kp === ke);
+  ok('every step has a title, key-idea and description string', STEPS.every((s) => ['t', 'k', 'd'].every((x) => ('s_' + s.id + '_' + x) in T.pl)));
+  const both = (o) => o && o.pl && o.en;
+  const amount = (c) => +LC(c).replace(/\D/g, '');
+  SCENARIOS.forEach((s, i) => {
+    ok(`scenario ${i}: pl+en label, question, answer, notes`, both(s.label) && both(s.q) && both(s.answer) && both(s.readNote) && both(s.storeNote) && both(s.more));
+    ok(`scenario ${i}: question fits the one-line field`, s.q.pl.length <= 80 && s.q.en.length <= 80);
+    ok(`scenario ${i}: every row has one cell per column`, s.rows.length === 6 && s.rows.every((r) => r.length === s.cols.length));
+    const hotCols = s.cols.filter((c) => c.hot).length;
+    ok(`scenario ${i}: risk flag agrees with the hot columns and the hot count`, s.risk ? hotCols > 0 && s.hotN > 0 : hotCols === 0 && s.hotN === 0);
+    if (s.file.unit === 'rows') ok(`scenario ${i}: the footer row accounts for the rest of the file`, s.more.en.replace(/\D/g, '') === String(s.file.units - s.rows.length));
+    if (s.risk === 'pii') ok(`scenario ${i}: hot count = rows × personal-data columns`, s.hotN === s.file.units * hotCols);
+    // the answer must follow from the table: the three lowest buyers shown are the ones it names
+    if (s.lowest3) {
+      const low = [...s.rows].sort((a, b) => amount(a[a.length - 1]) - amount(b[b.length - 1])).slice(0, 3);
+      ok(`scenario ${i}: the answer names the three lowest buyers from the table`, ['pl', 'en'].every((lg) => low.every((r) => s.answer[lg].includes(r[0]))));
+    }
+    ok(`scenario ${i}: risk levels name real risks and real levels`, Object.entries(s.riskLevels || {}).every(([id, lv]) => RISKS.includes(id) && lv in RISK_ICON && lv !== 'on'));
+    const full = RISKS.filter((id) => riskLevel(s, id) === 'on').length;
+    ok(`scenario ${i}: a sensitive file carries every risk, a safe one drops the personal-data risks`, s.risk ? full === RISKS.length : riskLevel(s, 'transfer') === 'off' && riskLevel(s, 'nodpa') === 'off' && full > 0 && full < RISKS.length);
+    Object.entries(s.steps || {}).forEach(([id, o]) => ok(`scenario ${i}: step override "${id}" is a real step with pl+en`, STEPS.some((x) => x.id === id) && Object.values(o).every(both)));
+  });
+  ok('every risk has a pl+en title and description', RISKS.every((id) => ['pl', 'en'].every((lg) => T[lg][`r_${id}_t`] && T[lg][`r_${id}_d`])));
+  ok('at least one example sends sensitive data', SCENARIOS.some((s) => s.risk));
+  ok('at least one example sends a file with nothing sensitive', SCENARIOS.some((s) => !s.risk));
+  const piiNames = SCENARIOS.filter((s) => s.risk === 'pii').flatMap((s) => s.rows.map((r) => r[0]));
+  ok('the anonymised answer names no person from the original list', SCENARIOS.filter((s) => !s.risk).every((s) => piiNames.every((n) => !s.answer.pl.includes(n) && !s.answer.en.includes(n))));
+  const saved = { ...state, sc: null, dom: null };
+  const was = state.playing, wasMode = state.stepMode; state.playing = false;
+  const shown = (el) => !el.classList.contains('hide');
+  for (const lang of ['pl', 'en']) {
+    state.lang = lang;
+    for (let sIdx = 0; sIdx < SCENARIOS.length; sIdx++) {
+      state.scenario = sIdx; buildScenario(); applyI18n(); buildScenarioDOM();
+      const sc = state.sc, S = sc.S, risky = !!S.risk;
+      ok(`${lang}/s${sIdx}: every icon rendered`, document.querySelectorAll('i[data-lucide]').length === 0);
+      STEPS.forEach((st, i) => {
+        for (const p of [0, 0.5, 0.99]) {
+          state.step = i; state.manualFocus = null; state.t = p * stepDur(); render();
+          const tag = `${lang}/s${sIdx}/${st.id}@${p}`;
+          const main = stage.querySelector('[data-role="main"]');
+          ok(`${tag}: main panel matches step focus`, main && main.dataset.panel === st.focus && stage.dataset.focus === st.focus);
+          ok(`${tag}: exactly one view on`, views.filter((v) => v.classList.contains('on')).length === 1 && pEngine.dataset.view === st.view);
+          const active = pipeEls.nodes.filter((n) => n.dataset.state === 'active').length;
+          ok(`${tag}: pipeline state`, st.pipe >= 0 && st.pipe < PIPE.length ? active === 1 && pipeEls.nodes[st.pipe].dataset.state === 'active' : active === 0);
+          ok(`${tag}: narration has a title and description, no unfilled variable`, els.nTitle.textContent.length > 0 && els.nDesc.textContent.length > 0 && !/[{}]/.test(els.nTitle.textContent + els.nKey.textContent + els.nDesc.textContent));
+          const pq = els.pktQ.dataset.state, pf = els.pktF.dataset.state;
+          if (st.id === 'idle') ok(`${tag}: nothing typed, attached or sent yet`, els.mUser.hidden && els.mAns.hidden && els.attachRow.hidden && pq === 'none' && pf === 'none');
+          if (st.id === 'type' && p === 0.99) ok(`${tag}: question fully typed, no file yet`, els.fieldTxt.textContent === sc.q && pq === 'home' && pf === 'none' && els.attachRow.hidden);
+          if (st.id === 'attach' && p === 0.5) ok(`${tag}: picker open with the scenario file chosen`, els.picker.dataset.open === 'true' && shown(els.picker) && pickRow.dataset.state === 'pick' && pickRow.textContent.includes(S.file.name) && els.attachRow.hidden);
+          if (st.id === 'attach' && p === 0.99) ok(`${tag}: file chip above the field, question still in the field`, els.picker.dataset.open === 'false' && !els.attachRow.hidden && els.attachRow.textContent.includes(S.file.name) && els.fieldTxt.textContent === sc.q && pf === 'home');
+          if (st.id === 'send' && p === 0.99) ok(`${tag}: message with the file is sent, field is empty`, !els.mUser.hidden && els.mUser.textContent.includes(S.file.name) && els.mUser.textContent.includes(sc.q) && els.attachRow.hidden && els.fieldTxt.textContent === '' && pq === 'ready' && pf === 'ready');
+          if (st.id === 'route' && p === 0) ok(`${tag}: question and file still in the company`, +els.pktQ.dataset.k === 0 && +els.pktF.dataset.k === 0 && els.zoneAway.dataset.state === 'waiting');
+          if (st.id === 'route' && p === 0.5) ok(`${tag}: both in transit, the file ahead of the question`, pq === 'transit' && pf === 'transit' && +els.pktF.dataset.k > +els.pktQ.dataset.k);
+          if (st.id === 'route' && p === 0.99) ok(`${tag}: both arrived on the provider's server`, pq === 'arrived' && pf === 'arrived' && els.zoneAway.dataset.state === 'received' && els.routeNote.classList.contains('tone-blue'));
+          if (st.id === 'route') ok(`${tag}: file packet tagged by risk`, els.pktF.querySelector('.pk-tag').classList.contains(risky ? 'tone-red' : 'tone-green'));
+          const hotRead = rowEls.filter((r) => r.dataset.state === 'read').reduce((n, r) => n + r.querySelectorAll('.fc[data-hot="1"]').length, 0);
+          if (st.id === 'read' && p === 0) ok(`${tag}: nothing read yet`, rowEls.every((r) => r.dataset.state === 'idle') && els.readNum.textContent === '0');
+          if (st.id === 'read' && p === 0.5) ok(`${tag}: one row is being scanned`, rowEls.filter((r) => r.dataset.state === 'scan').length === 1);
+          if (st.id === 'read' && p === 0.99) {
+            ok(`${tag}: the whole file is read`, rowEls.every((r) => r.dataset.state === 'read') && els.readNum.textContent === fmt(S.file.units) && els.hotNum.textContent === fmt(S.hotN) && shown(els.readNote));
+            ok(`${tag}: red fields exactly where the file is sensitive`, hotRead === (risky ? S.rows.length * sc.hotCols : 0) && els.hotStat.classList.contains(risky ? 'tone-red' : 'tone-green'));
+          }
+          if (st.id === 'prompt' && p === 0.99) ok(`${tag}: prompt = instruction + file + question`, shown(els.pbI) && shown(els.pbF) && shown(els.pbQ) && els.tokNum.textContent === fmt(sc.tokAll) && els.pbF.classList.contains(risky ? 'tone-red' : 'tone-blue') && els.pbQTxt.textContent === sc.q);
+          if (st.id === 'generate' && p === 0.5) ok(`${tag}: answer is mid-way on screen`, +els.mAns.dataset.words > 0 && +els.mAns.dataset.words < sc.ansWords.length);
+          if (st.id === 'store' && p === 0.99) ok(`${tag}: file, question and answer stored, four retention cards, note by risk`, [...els.vault.children].length === 3 && [...els.vault.children].every(shown) && [...els.keep4.children].length === 4 && [...els.keep4.children].every(shown) && shown(els.storeNote) && els.storeNote.classList.contains(risky ? 'tone-red' : 'tone-green'));
+          if (st.id === 'risks' && p === 0.99) {
+            const cards = [...els.risks.children];
+            ok(`${tag}: all ${RISKS.length} risks listed with the level of this example`, cards.length === RISKS.length && cards.every(shown) && cards.every((c) => c.dataset.state === riskLevel(S, c.dataset.risk)) && shown(els.riskLegend));
+            ok(`${tag}: the key idea counts the risks that apply in full`, cards.filter((c) => c.dataset.state === 'on').length === sc.riskOn && els.nKey.textContent.includes(`${sc.riskOn} `) && els.nKey.textContent.includes(String(RISKS.length)));
+          }
+          if (st.id === 'risks' && p === 0) ok(`${tag}: the list starts empty`, [...els.risks.children].every((c) => !shown(c)));
+          if (st.id === 'store' || st.id === 'risks' || st.id === 'done') ok(`${tag}: full answer on the user screen`, !els.mAns.hidden && +els.mAns.dataset.words === sc.ansWords.length);
+          if (st.id === 'done' && p === 0.99) ok(`${tag}: summary stats and safer routes, anonymisation marked only when it was used`, els.stats4.children.length === 4 && els.stats4.querySelector('[data-stat="hot"]').classList.contains(risky ? 'tone-red' : 'tone-green') && [...els.optList.children].every(shown) && els.optList.querySelectorAll('[data-used="1"]').length === (risky ? 0 : 1));
+        }
+      });
+      state.step = I.type; state.t = 0.5 * stepDur(); render();
+      const half = els.fieldTxt.textContent;
+      ok(`${lang}/s${sIdx}: typing mid-way shows a partial prefix`, half.length > 0 && half.length < sc.q.length && sc.q.startsWith(half));
+      // step-by-step mode: a finished step holds on its last frame until "Next step"
+      state.playing = true; state.stepMode = true; state.step = I.read; state.t = stepDur() - 20; state.wasHeld = false;
+      tick(200); tick(200); render();
+      ok(`${lang}/s${sIdx}: step mode holds at the end of a step`, state.step === I.read && state.t === stepDur() && stage.dataset.held === 'true' && els.bPlay.dataset.held === 'true' && stage.dataset.playing === 'false');
+      nextStep();
+      ok(`${lang}/s${sIdx}: "Next step" moves on and plays`, state.step === I.read + 1 && state.t === 0 && stage.dataset.held === 'false' && els.bPlay.dataset.held === 'false');
+      state.stepMode = false; state.step = I.read; state.t = stepDur() - 20; tick(200);
+      ok(`${lang}/s${sIdx}: auto mode runs straight into the next step`, state.step === I.read + 1);
+      state.playing = false; state.stepMode = wasMode;
+    }
+  }
+  // target scales (not live rects, which lag behind while the swap animates)
+  const scaleOf = (el) => +(el.style.transform.match(/scale\(([\d.]+)\)/) || [0, 0])[1];
+  const mainEl = stage.querySelector('[data-role="main"]'), sideEl = stage.querySelector('[data-role="side"]');
+  ok('main panel larger than side panel', scaleOf(mainEl) > scaleOf(sideEl));
+  Object.assign(state, { lang: saved.lang, scenario: saved.scenario, step: saved.step, t: saved.t, playing: was, stepMode: wasMode, wasHeld: saved.wasHeld, manualFocus: saved.manualFocus });
+  buildScenario(); applyI18n(); buildScenarioDOM(); state.layoutKey = ''; render();
+  const failed = results.filter((r) => !r.ok);
+  document.documentElement.dataset.probe = failed.length ? 'fail' : 'pass';
+  document.documentElement.dataset.probeCount = results.length;
+  console.log(`[public-chat probe] ${results.length - failed.length}/${results.length} passed`, failed);
+  return { passed: results.length - failed.length, total: results.length, failed };
+}
+
+// ─── Listeners ───
+els.langSeg.addEventListener('click', (e) => { const b = e.target.closest('button[data-lang]'); if (b && b.dataset.lang !== state.lang) setLang(b.dataset.lang); });
+els.scSeg.addEventListener('click', (e) => { const b = e.target.closest('button[data-sc]'); if (b) setScenario(+b.dataset.sc); });
+els.lanes.addEventListener('click', (e) => { const b = e.target.closest('button[data-step]'); if (b) goStep(+b.dataset.step); });
+els.bPlay.addEventListener('click', togglePlay);
+els.bPrev.addEventListener('click', prevStep);
+els.bNext.addEventListener('click', nextStep);
+els.bMode.addEventListener('click', toggleMode);
+els.bRestart.addEventListener('click', () => goStep(0));
+els.bSpeed.addEventListener('click', () => { state.speed = (state.speed + 1) % SPEEDS.length; render(); });
+els.swapBtn.addEventListener('click', swapFocus);
+[pDevice, pEngine].forEach((pnl) => {
+  pnl.addEventListener('click', () => { if (pnl.dataset.role === 'side') swapFocus(); });
+  pnl.addEventListener('keydown', (e) => { if (pnl.dataset.role === 'side' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); swapFocus(); } });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ' && !e.target.closest('button')) { e.preventDefault(); togglePlay(); }
+  else if (k === 'arrowright') { e.preventDefault(); nextStep(); }
+  else if (k === 'arrowleft') { e.preventDefault(); prevStep(); }
+  else if (k === 'f') swapFocus();
+  else if (k === 'r') goStep(0);
+  else if (k === 'l') setLang(state.lang === 'pl' ? 'en' : 'pl');
+  else if (k === 'a') toggleMode();
+  else if (k >= '1' && k <= String(SCENARIOS.length)) setScenario(+k - 1);
+});
+new ResizeObserver(() => {
+  stage.classList.add('no-anim'); layoutPanels(true);
+  requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('no-anim')));
+}).observe(stage);
+
+// ─── Init ───
+try { const l = localStorage.getItem(LANG_KEY); if (l === 'pl' || l === 'en') state.lang = l; } catch (e) { /* storage unavailable */ }
+try { if (localStorage.getItem(MODE_KEY) === '0') state.stepMode = false; } catch (e) { /* storage unavailable */ }
+const params = new URLSearchParams(location.search);
+if (params.get('lang') === 'pl' || params.get('lang') === 'en') state.lang = params.get('lang');
+if (params.has('auto')) state.stepMode = false;
+if (params.has('sc')) state.scenario = clamp(+params.get('sc') || 0, 0, SCENARIOS.length - 1);
+buildStatic();
+buildScenario();
+applyI18n();
+buildScenarioDOM();
+if (params.has('step')) state.step = clamp(+params.get('step') || 0, 0, STEPS.length - 1);
+if (params.has('p')) state.t = clamp(+params.get('p')) * stepDur();
+if (params.has('pause')) state.playing = false;
+stage.classList.add('no-anim');
+render();
+requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('no-anim')));
+window.App = { state, probe, goStep, nextStep, setScenario, setLang, swapFocus, toggleMode, tick, render };
+if (params.has('probe')) probe();
+requestAnimationFrame(frame);
+
+// ─── Reveal ───
+const FONT_WAIT_MS = 1500;
+const BRAND_FONTS = ['400 1em Outfit', '700 1em Outfit', '400 1em "IBM Plex Sans"', '600 1em "IBM Plex Sans"', '400 1em "Roboto Mono"'];
+Promise.race([
+  Promise.all(BRAND_FONTS.map((f) => document.fonts.load(f).catch(() => null))),
+  new Promise((r) => setTimeout(r, FONT_WAIT_MS)),
+]).then(() => document.documentElement.classList.add('app-ready'));
+</script>
+</body>
+</html>
