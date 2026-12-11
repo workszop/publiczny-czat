@@ -828,7 +828,7 @@ const T = {
     instr: 'Jesteś pomocnym asystentem. Odpowiadaj w języku użytkownika i korzystaj z załączonych plików.',
     fileAll: '… i tak dalej: cały plik, {units}',
     tokCount: '≈ tokenów w prompcie',
-    promptNote: 'Model nie dostaje pliku jako załącznika. Dostaje całą jego treść jako tekst.',
+    promptNote: 'Załącznik trafia do modelu jako tekst: cała treść pliku.',
     llmName: 'Model językowy', llmSub: 'token po tokenie', outLabel: 'Odpowiedź (strumień)',
     vaultTitle: 'Serwer dostawcy', vQ: 'Pytanie', vQMeta: 'tekst wiadomości', vA: 'Odpowiedź', vAMeta: 'tekst modelu',
     k_history_t: 'Historia rozmowy', k_history_c: 'do usunięcia', k_history_d: 'Pytanie, odpowiedź i plik zostają na koncie, dopóki użytkownik sam ich nie usunie.',
@@ -836,40 +836,40 @@ const T = {
     k_review_t: 'Wgląd pracowników', k_review_c: 'wybrane rozmowy', k_review_d: 'Część rozmów mogą czytać ludzie, na przykład przy kontroli nadużyć albo ocenie jakości.',
     k_training_t: 'Trening modeli', k_training_c: 'zależy od ustawień', k_training_d: 'W planach darmowych i prywatnych rozmowy mogą posłużyć do uczenia kolejnych modeli.',
     rk_on: 'dotyczy tego przykładu', rk_less: 'mniejsze w tym przykładzie', rk_off: 'nie dotyczy tego przykładu',
-    r_transfer_t: 'Dane osobowe poza UE', r_transfer_d: 'Dane osobowe trafiają do USA, gdzie obowiązuje inne prawo i mogą po nie sięgnąć tamtejsze służby.',
-    r_nodpa_t: 'Brak umowy z dostawcą', r_nodpa_d: 'Na prywatnym koncie firma nie ma umowy powierzenia danych, której wymaga RODO.',
-    r_secret_t: 'Ujawnienie tajemnicy firmy', r_secret_d: 'Listy klientów, ceny i umowy trafiają do podmiotu trzeciego. Grożą za to kary umowne.',
-    r_retention_t: 'Brak kontroli nad kopiami', r_retention_d: 'Firma nie wie, jak długo dostawca trzyma dane, i nie może ich sama usunąć.',
+    r_rodo_t: 'Naruszenie RODO', r_rodo_d: 'Dane osobowe klientów trafiają do dostawcy bez umowy powierzenia i bez wiedzy tych osób.',
+    r_transfer_t: 'Dane osobowe poza UE', r_transfer_d: 'Dane trafiają do USA, gdzie obowiązuje inne prawo i mogą po nie sięgnąć tamtejsze służby.',
+    r_notify_t: 'Naruszenie bez zgłoszenia', r_notify_d: 'RODO daje firmie 72 godziny na zgłoszenie naruszenia do UODO, a tu nikt w firmie o nim nie wie.',
+    r_fine_t: 'Kara finansowa', r_fine_d: 'Kary za naruszenie RODO sięgają 20 mln euro albo 4% rocznego obrotu firmy.',
+    r_leak_t: 'Wyciek danych firmowych', r_leak_d: 'Lista klientów, ceny i rabaty wychodzą poza firmę. Wysłanego pliku nie da się już cofnąć.',
+    r_secret_t: 'Złamana poufność', r_secret_d: 'Tajemnica przedsiębiorstwa i umowy z klauzulą poufności trafiają do osoby trzeciej, za co grożą kary umowne.',
+    r_copies_t: 'Kopie poza kontrolą firmy', r_copies_d: 'Dostawca przechowuje rozmowę i plik. Mogą je czytać jego pracownicy, a firma sama ich nie usunie.',
     r_training_t: 'Trening modeli', r_training_d: 'Treść rozmowy może posłużyć do uczenia modeli, zależnie od ustawień konta.',
-    r_review_t: 'Wgląd obcych osób', r_review_d: 'Rozmowy mogą czytać pracownicy dostawcy i jego podwykonawcy.',
-    r_account_t: 'Konto poza zasięgiem firmy', r_account_d: 'Słabe hasło albo odejście pracownika: rozmowy z danymi firmy zostają na jego koncie.',
-    r_trace_t: 'Brak śladu w firmie', r_trace_d: 'Nikt w firmie nie wie, co wysłano, więc naruszenia nie da się zgłosić ani naprawić.',
-    r_answer_t: 'Błędna odpowiedź', r_answer_d: 'Model może pomylić się w liczbach. Wynik trzeba sprawdzić, zanim się go użyje.',
-    s_risks_t: 'Lista ryzyk', s_risks_k: 'W tym przykładzie w pełni występuje {riskOn} z {riskAll} ryzyk.',
-    s_risks_d: 'Czerwone ryzyka dotyczą tego przykładu w pełni, szare są mniejsze, zielone nie występują. Większość ma jedno źródło: dane leżą na cudzym serwerze, na zasadach, których firma nie ustalała.',
+    r_account_t: 'Przejęcie konta pracownika', r_account_d: 'Wystarczy słabe albo wyłudzone hasło, a rozmowy z danymi firmy czyta ktoś obcy.',
+    s_risks_t: 'Lista ryzyk', s_risks_k: 'Ryzyka, które w pełni dotyczą tego przykładu: {riskOn} z {riskAll}.',
+    s_risks_d: 'Pierwsze cztery ryzyka wynikają z RODO: dane osobowe klientów wyszły z firmy bez podstawy prawnej i bez umowy z dostawcą. Pozostałe dotyczą wycieku danych firmowych. Czerwone dotyczą tego przykładu w pełni, szare są mniejsze, zielone nie występują.',
     stat_files: 'plik wysłany na serwer w USA', statUnitsTail: 'odczytanych w całości', stat_dpa: 'umów firmy z dostawcą czatu',
     saferTitle: 'Bezpieczniejsze drogi', optUsed: 'użyte w tym przykładzie',
-    opt_biz_t: 'Firmowa wersja czatu', opt_biz_d: 'Umowa powierzenia danych i rozmowy poza treningiem modeli, u części dostawców serwery w UE. Plany biznesowe ChatGPT, Claude, Gemini, Copilot.',
+    opt_biz_t: 'Firmowa wersja czatu', opt_biz_d: 'Firma ma umowę powierzenia danych, rozmowy nie trafiają do treningu modeli, a u części dostawców serwery są w UE. Plany biznesowe ChatGPT, Claude, Gemini, Copilot.',
     opt_anon_t: 'Anonimizacja przed wysłaniem', opt_anon_d: 'Usuń nazwiska, adresy i nazwy kontrahentów. Zostaw tylko to, czego potrzebuje pytanie.',
     opt_local_t: 'Model lokalny albo chmura w UE', opt_local_d: 'Dane nie opuszczają firmy lub Unii. Na przykład Bielik albo Llama na własnym serwerze.',
     s_idle_t: 'Pracownik otwiera publiczny czat', s_idle_k: 'Po drugiej stronie czatu jest serwer w USA.',
-    s_idle_d: 'Publiczny czat AI, na przykład ChatGPT, Gemini albo Claude, otwarty na prywatnym koncie. Na ekranie wygląda jak zwykły komunikator. Najwięksi dostawcy to firmy amerykańskie i tam najczęściej przetwarzają dane.',
-    s_type_t: 'Pisanie pytania', s_type_k: '',
+    s_idle_d: 'Pracownik otwiera na prywatnym koncie publiczny czat AI, na przykład ChatGPT, Gemini albo Claude. Na ekranie wygląda jak zwykły komunikator. Najwięksi dostawcy to firmy amerykańskie i tam najczęściej przetwarzają dane.',
+    s_type_t: 'Pracownik pisze pytanie', s_type_k: '',
     s_type_d: 'Pracownik wpisuje polecenie. Dopóki go nie wyśle, tekst zostaje na jego komputerze.',
-    s_attach_t: 'Dodanie firmowego pliku', s_attach_k: 'Do czatu trafia cały plik, nie tylko potrzebny fragment.',
+    s_attach_t: 'Pracownik dodaje firmowy plik', s_attach_k: 'Do czatu trafia cały plik, choć pytanie dotyczy tylko jego części.',
     s_attach_d: 'Pracownik wybiera plik z firmowego dysku. Czat przyjmuje go w całości: {units}, razem ze wszystkim, co jest w środku.',
-    s_send_t: 'Wysłanie pytania z plikiem', s_send_k: 'Enter: pytanie i plik opuszczają komputer.',
+    s_send_t: 'Pracownik wysyła pytanie z plikiem', s_send_k: 'Enter: pytanie i plik opuszczają komputer.',
     s_send_d: 'Na ekranie pojawia się wiadomość z załącznikiem i informacja, że czat pracuje. To, co dzieje się dalej, widać dopiero na zapleczu.',
     s_route_t: 'Pytanie i plik lecą do USA', s_route_k: 'Dane opuszczają firmę i Unię Europejską.',
     s_route_d: 'Połączenie jest szyfrowane, więc po drodze nikt nie podejrzy treści. W większości czatów plik zaczyna się przesyłać już po dodaniu, a pytanie dołącza po naciśnięciu Enter.',
-    s_read_t: 'Serwer otwiera plik i czyta całość', s_read_k: 'Serwer czyta każdy wiersz, nie tylko te potrzebne do odpowiedzi.',
-    s_read_d: 'Żeby model mógł odpowiedzieć, serwer zamienia plik na zwykły tekst i odczytuje wszystko: {units}. Czerwone pola to dane, które nie powinny opuszczać firmy. Dla serwera to po prostu tekst.',
+    s_read_t: 'Serwer otwiera plik i czyta całość', s_read_k: 'Serwer czyta każdy wiersz, także te niepotrzebne do odpowiedzi.',
+    s_read_d: 'Żeby model mógł odpowiedzieć, serwer zamienia plik na zwykły tekst i odczytuje wszystko: {units}. Czerwone pola to dane, które nie powinny opuszczać firmy, ale serwer widzi w nich zwykły tekst.',
     s_prompt_t: 'Plik staje się częścią promptu', s_prompt_k: 'Prompt = instrukcja dostawcy + cały plik + pytanie.',
-    s_prompt_d: 'Model nie dostaje pliku jako załącznika. Dostaje jego pełną treść jako tekst, doklejoną do pytania. Im większy plik, tym więcej tokenów i tym więcej danych w jednym poleceniu.',
-    s_generate_t: 'Odpowiedź pojawia się na ekranie', s_generate_k: 'Na ekranie widać tylko odpowiedź, nie drogę danych.',
+    s_prompt_d: 'Załącznik trafia do modelu jako tekst: pełna treść pliku doklejona do pytania. Im większy plik, tym więcej tokenów i tym więcej danych w jednym poleceniu.',
+    s_generate_t: 'Odpowiedź pojawia się na ekranie', s_generate_k: 'Na ekranie widać odpowiedź, a drogi danych już nie.',
     s_generate_d: 'Model pisze odpowiedź słowo po słowie, a serwer odsyła ją na komputer pracownika. Z jego perspektywy nic szczególnego się nie stało: zadał pytanie i dostał wynik.',
-    s_store_t: 'Dane zostają na serwerze dostawcy', s_store_k: 'Odpowiedź wróciła do firmy. Pytanie i plik zostały w USA.',
-    s_store_d: 'Rozmowa i plik zapisują się na koncie użytkownika. Na prywatnym koncie to regulamin dostawcy, a nie firma, decyduje, jak długo są przechowywane, kto może je przeczytać i czy posłużą do trenowania modeli.',
+    s_store_t: 'Dane zostają na serwerze dostawcy', s_store_k: 'Odpowiedź wróciła do firmy, a pytanie i plik zostały w USA.',
+    s_store_d: 'Rozmowa i plik zapisują się na koncie użytkownika. Na prywatnym koncie o tym, jak długo są przechowywane, kto może je przeczytać i czy posłużą do trenowania modeli, decyduje regulamin dostawcy. Firma nie ma na to wpływu.',
     s_done_t: 'Co wyszło z firmy i jak zrobić to bezpieczniej', s_done_k: 'Ten sam wynik można dostać bez wynoszenia danych z firmy.',
     s_done_d: 'Jedno pytanie wyniosło poza firmę cały plik. Są trzy bezpieczniejsze drogi: firmowa wersja czatu z umową, anonimizacja danych przed wysłaniem albo model uruchomiony lokalnie lub w chmurze w UE.',
     nextStep: 'Następny krok', nextScenario: 'Następny przykład', mode_step: 'Krok po kroku', ctrl_mode: 'Zatrzymuj się na końcu każdego kroku',
@@ -914,17 +914,17 @@ const T = {
     k_review_t: 'Staff access', k_review_c: 'selected chats', k_review_d: 'Some chats may be read by people, for example in abuse checks or quality reviews.',
     k_training_t: 'Model training', k_training_c: 'depends on settings', k_training_d: 'On free and personal plans, chats may be used to train future models.',
     rk_on: 'applies to this example', rk_less: 'smaller in this example', rk_off: 'does not apply to this example',
-    r_transfer_t: 'Personal data outside the EU', r_transfer_d: 'Personal data reaches the USA, where different law applies and local authorities may get access.',
-    r_nodpa_t: 'No contract with the provider', r_nodpa_d: 'On a personal account the company has no data processing agreement, which GDPR requires.',
-    r_secret_t: 'Trade secrets disclosed', r_secret_d: 'Customer lists, prices and contracts go to a third party. Contract penalties may follow.',
-    r_retention_t: 'No control over copies', r_retention_d: 'The company does not know how long the provider keeps the data and cannot delete it itself.',
+    r_rodo_t: 'GDPR breach', r_rodo_d: 'Customers\' personal data goes to the provider with no data processing agreement and without their knowledge.',
+    r_transfer_t: 'Personal data outside the EU', r_transfer_d: 'The data reaches the USA, where different law applies and local authorities may get access.',
+    r_notify_t: 'A breach nobody reports', r_notify_d: 'GDPR gives a company 72 hours to report a breach to the regulator. Here nobody in the company knows about it.',
+    r_fine_t: 'A fine', r_fine_d: 'GDPR fines go up to EUR 20 million or 4% of the company\'s annual turnover.',
+    r_leak_t: 'Company data leak', r_leak_d: 'The customer list, prices and discounts leave the company. A file once sent cannot be taken back.',
+    r_secret_t: 'Confidentiality broken', r_secret_d: 'Trade secrets and contracts with a confidentiality clause reach a third party. Contract penalties may follow.',
+    r_copies_t: 'Copies out of the company\'s control', r_copies_d: 'The provider keeps the chat and the file. Its staff may read them and the company cannot delete them itself.',
     r_training_t: 'Model training', r_training_d: 'The chat content may be used to train models, depending on the account settings.',
-    r_review_t: 'Outsiders can read it', r_review_d: 'Chats may be read by the provider\'s staff and its subcontractors.',
-    r_account_t: 'An account out of reach', r_account_d: 'A weak password or an employee leaving: chats with company data stay in their account.',
-    r_trace_t: 'No trace in the company', r_trace_d: 'Nobody in the company knows what was sent, so a breach can be neither reported nor fixed.',
-    r_answer_t: 'A wrong answer', r_answer_d: 'The model can get numbers wrong. Check the result before using it.',
-    s_risks_t: 'The list of risks', s_risks_k: 'In this example {riskOn} of {riskAll} risks apply in full.',
-    s_risks_d: 'Red risks apply to this example in full, grey ones are smaller, green ones do not occur. Most share one source: the data sits on someone else\'s server, under rules the company did not set.',
+    r_account_t: 'Employee account takeover', r_account_d: 'A weak password or a phished login is enough for a stranger to read chats with company data.',
+    s_risks_t: 'The list of risks', s_risks_k: 'Risks that apply in full in this example: {riskOn} of {riskAll}.',
+    s_risks_d: 'The first four are GDPR: customers\' personal data left the company with no legal basis and no agreement. The rest is a leak of company data. Red ones apply to this example in full, grey ones are smaller, green ones do not occur.',
     stat_files: 'file sent to a server in the USA', statUnitsTail: 'read in full', stat_dpa: 'contracts between the company and the chat provider',
     saferTitle: 'Safer routes', optUsed: 'used in this example',
     opt_biz_t: 'Business version of the chat', opt_biz_d: 'A data processing agreement and chats kept out of model training, with EU servers at some providers. Business plans of ChatGPT, Claude, Gemini, Copilot.',
@@ -983,9 +983,11 @@ const PICKER_OTHERS = [
 const KEEP = [
   { id: 'history', icon: 'history' }, { id: 'copies', icon: 'copy' }, { id: 'review', icon: 'eye' }, { id: 'training', icon: 'graduation-cap' },
 ];
-// Every risk of sending a company file to a public chat. A scenario lowers some of them in riskLevels:
+// The risks of sending a company file to a public chat: the first four are GDPR (PII_RISKS), the rest is company
+// data leaking. A scenario lowers some of them in riskLevels:
 // 'on' = applies in full (default), 'less' = smaller, 'off' = does not apply
-const RISKS = ['transfer', 'nodpa', 'secret', 'retention', 'training', 'review', 'account', 'trace', 'answer'];
+const RISKS = ['rodo', 'transfer', 'notify', 'fine', 'leak', 'secret', 'copies', 'training', 'account'];
+const PII_RISKS = ['rodo', 'transfer', 'notify', 'fine'];
 const RISK_ICON = { on: 'triangle-alert', less: 'minus', off: 'check' };
 const OPTIONS = [
   { id: 'biz', icon: 'briefcase' }, { id: 'anon', icon: 'eye-off' }, { id: 'local', icon: 'hard-drive' },
@@ -1024,6 +1026,7 @@ const SCENARIOS = [
     q: { pl: 'Streść tę umowę i wypisz wszystkie kary umowne.', en: 'Summarise this contract and list all the penalty clauses.' },
     file: { name: 'umowa_dostawy.pdf', icon: 'file-text', size: 410, units: 12, unit: 'pages' },
     risk: 'secret', hotN: 12, tokFile: 9600,
+    riskLevels: { rodo: 'less', transfer: 'less', notify: 'less', fine: 'less' },
     cols: [{ pl: 'Paragraf', en: 'Section', w: '150px' }, { pl: 'Treść', en: 'Content', w: '1fr', hot: true }],
     rows: [
       [{ pl: '§1 Strony', en: '§1 Parties' }, { pl: 'Hurtownia Przykładowa sp. z o.o. oraz Demo Transport S.A.', en: 'Hurtownia Przykładowa sp. z o.o. and Demo Transport S.A.' }],
@@ -1039,15 +1042,18 @@ const SCENARIOS = [
       en: 'The contract covers regular deliveries for 24 months at PLN 184,000 net per month, with a 12% discount and payment due in 45 days. Penalties: 0.5% of the order value for each day of late delivery (§8) and PLN 50,000 for disclosing the contract to third parties (§11).',
     },
     readNote: { pl: 'Żeby streścić umowę, serwer przeczytał ją całą, razem z cenami, karami i podpisami.', en: 'To summarise the contract the server read all of it, including prices, penalties and signatures.' },
-    storeNote: { pl: 'Umowa zakazuje pokazywania jej osobom trzecim. Dostawca czatu jest właśnie osobą trzecią.', en: 'The contract forbids showing it to third parties. The chat provider is exactly such a third party.' },
+    storeNote: { pl: 'Umowa zakazuje pokazywania jej osobom trzecim, a dostawca czatu jest taką osobą.', en: 'The contract forbids showing it to third parties. The chat provider is exactly such a third party.' },
     steps: {
       attach: { d: { pl: 'Pracownik wybiera umowę z dostawcą: 12 stron z cenami, rabatami, karami umownymi i klauzulą poufności.', en: 'The employee picks a supplier contract: 12 pages with prices, discounts, penalties and a confidentiality clause.' } },
       read: {
         k: { pl: 'Serwer czyta całą umowę, razem z klauzulą poufności.', en: 'The server reads the whole contract, confidentiality clause included.' },
         d: { pl: 'Serwer zamienia plik PDF na tekst i odczytuje wszystkie 12 stron. Są w nich ceny, rabaty, kary umowne i paragraf, który zakazuje pokazywania umowy komukolwiek spoza obu firm.', en: 'The server turns the PDF into text and reads all 12 pages. They hold prices, discounts, penalties and a section that forbids showing the contract to anyone outside the two companies.' },
       },
+      risks: {
+        d: { pl: 'Danych osobowych jest w umowie niewiele (podpisy), więc ryzyka RODO są tu mniejsze. W pełni zostaje wyciek danych firmowych: ceny, rabaty i złamana klauzula poufności, za którą grozi 50 000 zł kary.', en: 'The contract holds little personal data (the signatures), so the GDPR risks are smaller here. The leak of company data applies in full: prices, discounts and a broken confidentiality clause with a PLN 50,000 penalty.' },
+      },
       store: {
-        k: { pl: 'Umowa zakazuje ujawniania. Właśnie została ujawniona.', en: 'The contract forbids disclosure. It has just been disclosed.' },
+        k: { pl: 'Umowa zakazuje ujawniania, a jej treść jest już u dostawcy czatu.', en: 'The contract forbids disclosure. It has just been disclosed.' },
         d: { pl: 'Rozmowa i plik zapisują się na koncie użytkownika. Dostawca czatu jest dla stron umowy osobą trzecią, więc samo wysłanie pliku może naruszać klauzulę poufności.', en: 'The chat and the file are saved to the user\'s account. To the parties of the contract the chat provider is a third party, so sending the file may already breach the confidentiality clause.' },
       },
     },
@@ -1058,7 +1064,7 @@ const SCENARIOS = [
     q: { pl: 'Którzy klienci kupili u nas najmniej? Przygotuj dla nich maila z ofertą.', en: 'Which customers bought the least from us? Draft an offer email for them.' },
     file: { name: 'klienci_anonim.xlsx', icon: 'file-spreadsheet', size: 61, units: 1240, unit: 'rows' },
     risk: null, lowest3: true, hotN: 0, tokFile: 17400,
-    riskLevels: { transfer: 'off', nodpa: 'off', secret: 'less', retention: 'less', training: 'less', review: 'less', account: 'less' },
+    riskLevels: { rodo: 'off', transfer: 'off', notify: 'off', fine: 'off', leak: 'less', secret: 'less' },
     cols: [
       { pl: 'Kod klienta', en: 'Customer code', w: '1fr' }, { pl: 'Branża', en: 'Trade', w: '1.3fr' },
       { pl: 'Województwo', en: 'Region', w: '1.2fr' }, { pl: 'Zakupy 2026 (zł)', en: 'Purchases 2026 (PLN)', w: '1.1fr' },
@@ -1092,11 +1098,11 @@ const SCENARIOS = [
         d: { pl: 'Rozmowa i plik zapisują się u dostawcy tak samo jak wcześniej. Różnica: nawet jeśli ktoś je przeczyta albo trafią do treningu modeli, nie da się ich przypisać do żadnej osoby.', en: 'The chat and the file are saved by the provider just as before. The difference: even if someone reads them or they end up in model training, they cannot be tied to any person.' },
       },
       risks: {
-        d: { pl: 'Anonimizacja zdjęła ryzyka związane z danymi osobowymi i zmniejszyła pozostałe. Dwa zostały w pełni: firma nadal nie wie, co wysłano, a odpowiedź nadal trzeba sprawdzić.', en: 'Anonymising removed the risks tied to personal data and reduced the others. Two remain in full: the company still does not know what was sent, and the answer still has to be checked.' },
+        d: { pl: 'Anonimizacja zdjęła ryzyka RODO i zmniejszyła wyciek danych firmowych: zostały kwoty sprzedaży bez nazwisk. Trzy ryzyka są nadal w pełni: kopie leżą u dostawcy, mogą trafić do treningu modeli, a konto pracownika jest poza firmą.', en: 'Anonymising removed the GDPR risks and reduced the leak of company data: sales figures remain, without names. Three risks still apply in full: the copies stay with the provider, they may end up in model training, and the employee\'s account is outside the company.' },
       },
       done: {
         t: { pl: 'Ta sama droga, inne dane', en: 'Same route, different data' },
-        k: { pl: 'Trasa się nie zmieniła. Zmieniło się to, co nią pojechało.', en: 'The route did not change. What travelled along it did.' },
+        k: { pl: 'Plik pojechał tą samą trasą, ale bez nazwisk i adresów e-mail.', en: 'The route did not change. What travelled along it did.' },
         d: { pl: 'Pytanie i plik znów trafiły na serwer w USA, ale bez danych osobowych. Klucz łączący kody z nazwiskami został w firmie, więc pracownik sam dopasuje odbiorców maila.', en: 'The question and the file again reached a server in the USA, but without personal data. The key linking codes to names stayed in the company, so the employee matches the recipients on their own.' },
       },
     },
@@ -1535,9 +1541,14 @@ function probe() {
     }
     ok(`scenario ${i}: risk levels name real risks and real levels`, Object.entries(s.riskLevels || {}).every(([id, lv]) => RISKS.includes(id) && lv in RISK_ICON && lv !== 'on'));
     const full = RISKS.filter((id) => riskLevel(s, id) === 'on').length;
-    ok(`scenario ${i}: a sensitive file carries every risk, a safe one drops the personal-data risks`, s.risk ? full === RISKS.length : riskLevel(s, 'transfer') === 'off' && riskLevel(s, 'nodpa') === 'off' && full > 0 && full < RISKS.length);
+    const pii = PII_RISKS.map((id) => riskLevel(s, id));
+    ok(`scenario ${i}: personal data carries every risk, a contract the leak in full and GDPR less, an anonymised file no GDPR risk`,
+      s.risk === 'pii' ? full === RISKS.length
+        : s.risk === 'secret' ? pii.every((lv) => lv === 'less') && riskLevel(s, 'leak') === 'on' && riskLevel(s, 'secret') === 'on'
+          : pii.every((lv) => lv === 'off') && riskLevel(s, 'leak') === 'less' && full > 0 && full < RISKS.length);
     Object.entries(s.steps || {}).forEach(([id, o]) => ok(`scenario ${i}: step override "${id}" is a real step with pl+en`, STEPS.some((x) => x.id === id) && Object.values(o).every(both)));
   });
+  ok('the GDPR risks come first in the list', PII_RISKS.every((id, i) => RISKS[i] === id));
   ok('every risk has a pl+en title and description', RISKS.every((id) => ['pl', 'en'].every((lg) => T[lg][`r_${id}_t`] && T[lg][`r_${id}_d`])));
   ok('at least one example sends sensitive data', SCENARIOS.some((s) => s.risk));
   ok('at least one example sends a file with nothing sensitive', SCENARIOS.some((s) => !s.risk));
